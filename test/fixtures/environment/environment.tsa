@@ -1,0 +1,22 @@
+import type { Statement } from "@misskey-dev/tsa-runtime";
+import { Tsa, declare } from "@misskey-dev/tsa-runtime";
+
+export abstract class Environment extends Tsa {
+  @declare(#{
+    let s: string;
+    let n: number;
+    const u = missing(s);
+  })
+  build(Math: number) {
+    return #<Statement[]>{
+      const a = Math(s);
+      const b = parseInt(Math, n);
+      const c: Record<string> = s;
+      run(s);
+      const d = unknownName(s);
+      const e: UnknownType = s;
+      const f = Record(s);
+      const g: Map<string, number> = new Map([[s, s]]);
+    };
+  }
+}

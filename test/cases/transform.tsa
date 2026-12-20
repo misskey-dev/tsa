@@ -1,0 +1,113 @@
+import { type Node, type Program, Tsa } from "@misskey-dev/tsa-runtime";
+
+const locale: Readonly<Record<string, string>> = { a: "A", b: "B" };
+
+export abstract class Rules extends Tsa {
+  removeUnref(ast: Program) {
+    return this.walk(ast, (n) => {
+      if (n #= #<Expression>{ unref(i18n) }) {
+        return #<Expression>{ i18n };
+      }
+      return undefined;
+    });
+  }
+
+  wrap(ast: Program) {
+    return this.walk(ast, (n) => {
+      if (n #= #<Expression>{ x }) {
+        return #<Expression>{ f(x) };
+      }
+      return undefined;
+    });
+  }
+
+  inline(ast: Program) {
+    const visit = (n: Node): Node | undefined => {
+      if (n #= #<Expression>{ i18n.ts.#<IdentifierName>(const k).replace(#(...const args)) }) {
+        return #<Expression>{
+          #<StringLiteral>(locale[k] ?? "").replace(#(...args.map((arg) => this.walk(arg, visit))))
+        };
+      }
+      if (n #= #<Expression>{ i18n.ts.#<IdentifierName>(const k) }) {
+        return #<Expression>{ #<StringLiteral>(locale[k] ?? "") };
+      }
+      return undefined;
+    };
+    return this.walk(ast, visit);
+  }
+
+  keep(ast: Program) {
+    return this.walk(ast, (n) => {
+      if (n #= #<Expression>{ #<FunctionExpression>(void) }) {
+        return n;
+      }
+      if (n #= #<Expression>{ x }) {
+        return #<Expression>{ y };
+      }
+      return undefined;
+    });
+  }
+
+  sides(ast: Program) {
+    return this.walk(ast, (n) => {
+      if (n #= #<Expression>{ #(const left) = #(void) } && left #= #<Expression>{ x }) {
+        return #<Expression>{ y };
+      }
+      if (n #= #<Expression>{ #(void) = #(const right) } && right #= #<Expression>{ x }) {
+        return #<Expression>{ z };
+      }
+      return undefined;
+    });
+  }
+
+  whole(ast: Program) {
+    return this.walk(ast, (n) => {
+      if (n #= #<Expression>{ #(const e) } && e #= #<Expression>{ x }) {
+        return #<Expression>{ f(#(e)) };
+      }
+      return undefined;
+    });
+  }
+
+  distribute(ast: Program) {
+    return this.walk(ast, (n) => {
+      if (n #= #<Expression>{ (#<Expression>(const a) + #(const b)) * #(const c) }) {
+        return #<Expression>{ #(a) * #(c) + #(b) * #(c) };
+      }
+      return undefined;
+    });
+  }
+
+  splice(ast: Program) {
+    return this.walk(ast, (n) => {
+      if (n #= #<Statement>{ debugger; }) {
+        return [];
+      }
+      if (n #= #<Statement>{ twice(); }) {
+        return #<Statement[]>{ once(); once(); };
+      }
+      return undefined;
+    });
+  }
+
+  scoped(ast: Program) {
+    const inner = (n: Node): Node | undefined => {
+      if (n #= #<Expression>{ x }) {
+        return #<Expression>{ y };
+      }
+      return undefined;
+    };
+    return this.walk(ast, (n) => {
+      if (
+        n #= #<Statement>{
+          function inside() {
+            #(...)
+          }
+        }
+      ) {
+        return this.walk(n, inner);
+      }
+      return undefined;
+    });
+  }
+}

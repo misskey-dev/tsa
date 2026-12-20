@@ -1,0 +1,30 @@
+import type { Expression } from "@misskey-dev/tsa-runtime";
+import { Tsa, declare } from "@misskey-dev/tsa-runtime";
+
+abstract class Base extends Tsa {
+  constructor(readonly made: Expression) { super(); }
+}
+
+@declare(#{ let size: number; })
+export abstract class Members extends Base {
+  static shared: Expression = #<Expression>{ size };
+
+  static {
+    const built: Expression = #<Expression>{ size + 1 };
+    void built;
+  }
+
+  constructor() {
+    super(#<Expression>{ size + 2 });
+  }
+
+  get read(): Expression {
+    return #<Expression>{ size + 3 };
+  }
+
+  set written(_: unknown) {
+    void #<Expression>{ size + 4 };
+  }
+
+  accessor kept: Expression = #<Expression>{ size + 5 };
+}

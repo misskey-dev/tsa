@@ -1,0 +1,7 @@
+import { Tsa } from "@misskey-dev/tsa-runtime";
+export class Twice extends Tsa {
+	twice(node: unknown) {
+		if (node #= #<Expression>{ f(#(const a), #(const a)) }) return a;
+		return undefined;
+	}
+}

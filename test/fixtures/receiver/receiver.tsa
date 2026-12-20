@@ -1,0 +1,11 @@
+import { type Expression, Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Receiver extends Tsa {
+  typed(this: { n: string }, x: Expression) {
+    return #<Expression>{ #(x) + 1 };
+  }
+
+  inner(this: { n: string }, xs: readonly Expression[]) {
+    return #<Expression[]>{ #(...xs.map((x) => #<Expression>{ #(x) + 1 })) };
+  }
+}

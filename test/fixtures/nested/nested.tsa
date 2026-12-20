@@ -1,0 +1,27 @@
+import { Tsa, declare } from "@misskey-dev/tsa-runtime";
+
+export abstract class Aliases extends Tsa {
+  @declare(#{
+    declare module #<StringLiteral>(path) {
+      interface components {
+        schemas: Record<string, unknown>;
+      }
+    }
+  })
+  schemas(path: string, names: readonly string[]) {
+    return #<Statement[]>{
+      import type { components } from #<StringLiteral>(path);
+      type Local = string;
+      #(...names.map((name) => #<Statement>{
+        export type #<BindingIdentifier>(name) = components["schemas"][#<StringLiteral>(name)];
+      }))
+      #(...names.map((name) => #<Statement>{
+        export type #<BindingIdentifier>(name) = components["missing"][#<StringLiteral>(name)];
+      }))
+      #(...names.flatMap(() => #<Statement[]>{
+        type Local = components["schemas"];
+        const local: Local = {};
+      }))
+    };
+  }
+}

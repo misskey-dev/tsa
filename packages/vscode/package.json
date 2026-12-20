@@ -1,0 +1,572 @@
+{
+  "name": "language-tsa",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "publisher": "misskey-dev",
+  "files": [
+    "dist",
+    "media",
+    "syntaxes",
+    "language-configuration.json",
+    "package.nls.json",
+    "LICENSE",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "type": "module",
+  "main": "./dist/extension.js",
+  "imports": {
+    "#tsa": {
+      "types": "./src/wasm.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sandbox.ts bundle",
+    "package": "pnpm run build && node ../../scripts/sandbox.ts package"
+  },
+  "devDependencies": {
+    "@misskey-dev/tsa-oxc": "workspace:*",
+    "@misskey-dev/tsa-runtime": "workspace:*",
+    "@misskey-dev/tsa-translator": "workspace:*",
+    "@types/vscode": "1.125.0",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "@vscode/vsce": "4.1.1"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "tsa",
+        "extensions": [
+          ".tsa"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tsa",
+        "scopeName": "source.tsa",
+        "path": "./syntaxes/tsa.tmLanguage.json"
+      },
+      {
+        "scopeName": "tsa.injection",
+        "path": "./syntaxes/tsa.injection.tmLanguage.json",
+        "injectTo": [
+          "source.tsa"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.focusNextSearchResult",
+        "enablement": "tsa.search.hasResults",
+        "title": "%search.focusNextSearchResult%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.focusPreviousSearchResult",
+        "enablement": "tsa.search.hasResults",
+        "title": "%search.focusPreviousSearchResult%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.openInEditor",
+        "enablement": "tsa.search.hasResults",
+        "title": "%search.openInEditor%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.refresh",
+        "title": "%search.refresh%",
+        "enablement": "tsa.search.hasPattern",
+        "icon": "$(refresh)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.cancel",
+        "title": "%search.cancel%",
+        "enablement": "tsa.search.searching",
+        "icon": "$(search-stop)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.clear",
+        "title": "%search.clear%",
+        "enablement": "tsa.search.hasInput || tsa.search.hasResults",
+        "icon": "$(clear-all)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.viewAsTree",
+        "title": "%search.viewAsTree%",
+        "enablement": "tsa.search.hasResults && !tsa.search.inTree",
+        "icon": "$(list-tree)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.viewAsList",
+        "title": "%search.viewAsList%",
+        "enablement": "tsa.search.hasResults && tsa.search.inTree",
+        "icon": "$(list-flat)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.collapseAll",
+        "title": "%search.collapseAll%",
+        "enablement": "tsa.search.hasResults && tsa.search.collapsible",
+        "icon": "$(collapse-all)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.expandAll",
+        "title": "%search.expandAll%",
+        "enablement": "tsa.search.hasResults && !tsa.search.collapsible",
+        "icon": "$(expand-all)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.clearHistory",
+        "title": "%search.clearHistory%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.focusList",
+        "title": "%search.focusList%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.findInFiles",
+        "title": "%search.findInFiles%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.replaceInFiles",
+        "title": "%search.replaceInFiles%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.findInFolder",
+        "title": "%search.findInFolder%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.findInWorkspace",
+        "title": "%search.findInWorkspace%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.toggleQueryDetails",
+        "title": "%search.toggleQueryDetails%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.replace",
+        "title": "%search.replace%",
+        "icon": "$(replace)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.replaceAll",
+        "title": "%search.replaceAll%",
+        "icon": "$(replace-all)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.dismiss",
+        "title": "%search.dismiss%",
+        "icon": "$(close)"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.restrictToFolder",
+        "title": "%search.restrictToFolder%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.excludeFolder",
+        "title": "%search.excludeFolder%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.expandRecursively",
+        "title": "%search.expandRecursively%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.excludeFileType",
+        "title": "%search.excludeFileType%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.includeFileType",
+        "title": "%search.includeFileType%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.copy",
+        "title": "%search.copy%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.copyPath",
+        "title": "%search.copyPath%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.copyAll",
+        "title": "%search.copyAll%"
+      },
+      {
+        "category": "%search.title%",
+        "command": "tsa.search.reveal",
+        "title": "%search.reveal%"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/search.svg",
+          "id": "tsa-search",
+          "title": "%search.title%"
+        }
+      ]
+    },
+    "views": {
+      "tsa-search": [
+        {
+          "icon": "media/search.svg",
+          "id": "tsa.search",
+          "name": "%search.title%",
+          "type": "webview"
+        }
+      ]
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "tsa.search.replace",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.replaceAll",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.dismiss",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.restrictToFolder",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.excludeFolder",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.expandRecursively",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.excludeFileType",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.includeFileType",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.copy",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.copyAll",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.reveal",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.findInFolder",
+          "when": "false"
+        },
+        {
+          "command": "tsa.search.findInWorkspace",
+          "when": "false"
+        }
+      ],
+      "explorer/context": [
+        {
+          "group": "4_search@10",
+          "submenu": "tsa.search.explorer",
+          "when": "explorerResourceIsFolder || explorerResourceIsRoot"
+        }
+      ],
+      "tsa.search.explorer": [
+        {
+          "command": "tsa.search.findInFolder",
+          "when": "explorerResourceIsFolder"
+        },
+        {
+          "command": "tsa.search.findInWorkspace",
+          "when": "explorerResourceIsRoot && !explorerResourceIsFolder"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "tsa.search.refresh",
+          "group": "navigation@0",
+          "when": "view == tsa.search && !tsa.search.searching"
+        },
+        {
+          "command": "tsa.search.cancel",
+          "group": "navigation@0",
+          "when": "view == tsa.search && tsa.search.searching"
+        },
+        {
+          "command": "tsa.search.clear",
+          "group": "navigation@1",
+          "when": "view == tsa.search"
+        },
+        {
+          "command": "tsa.search.viewAsTree",
+          "group": "navigation@2",
+          "when": "view == tsa.search && !tsa.search.inTree"
+        },
+        {
+          "command": "tsa.search.viewAsList",
+          "group": "navigation@2",
+          "when": "view == tsa.search && tsa.search.inTree"
+        },
+        {
+          "command": "tsa.search.collapseAll",
+          "group": "navigation@4",
+          "when": "view == tsa.search && (!tsa.search.hasResults || tsa.search.collapsible)"
+        },
+        {
+          "command": "tsa.search.expandAll",
+          "group": "navigation@4",
+          "when": "view == tsa.search && tsa.search.hasResults && !tsa.search.collapsible"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "tsa.search.replace",
+          "group": "search@1",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(match)$/ && tsa.search.replaceActive"
+        },
+        {
+          "command": "tsa.search.replaceAll",
+          "group": "search@1",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(file|folder)$/ && tsa.search.replaceActive"
+        },
+        {
+          "command": "tsa.search.dismiss",
+          "group": "search@2",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(match|file|folder)$/"
+        },
+        {
+          "command": "tsa.search.restrictToFolder",
+          "group": "search@3",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(folder)$/"
+        },
+        {
+          "command": "tsa.search.excludeFolder",
+          "group": "search@4",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(folder)$/"
+        },
+        {
+          "command": "tsa.search.expandRecursively",
+          "group": "search@4",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(folder)$/ && tsa.search.hasResults"
+        },
+        {
+          "command": "tsa.search.excludeFileType",
+          "group": "search@5",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(file)$/"
+        },
+        {
+          "command": "tsa.search.includeFileType",
+          "group": "search@6",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(file)$/"
+        },
+        {
+          "command": "tsa.search.copy",
+          "group": "search_2@1",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(match|file|folder)$/"
+        },
+        {
+          "command": "tsa.search.copyPath",
+          "group": "search_2@2",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(file|folder)$/"
+        },
+        {
+          "command": "tsa.search.copyAll",
+          "group": "search_2@3",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(match|file|folder|results)$/ && tsa.search.hasResults"
+        },
+        {
+          "command": "tsa.search.reveal",
+          "group": "search_3@1",
+          "when": "webviewId == 'tsa.search' && webviewSection =~ /^(file)$/ && tsa.search.hasResults"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "tsa.search.explorer",
+        "label": "%search.title%"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "tsa.search.dismiss",
+        "key": "delete",
+        "mac": "cmd+backspace",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(match|file|folder)$/"
+      },
+      {
+        "command": "tsa.search.replace",
+        "key": "ctrl+shift+1",
+        "mac": "cmd+shift+1",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(match)$/ && tsa.search.replaceActive"
+      },
+      {
+        "command": "tsa.search.replaceAll",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(file|folder)$/ && tsa.search.replaceActive"
+      },
+      {
+        "command": "tsa.search.replaceAll",
+        "key": "ctrl+shift+1",
+        "mac": "cmd+shift+1",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(file|folder)$/ && tsa.search.replaceActive"
+      },
+      {
+        "command": "tsa.search.restrictToFolder",
+        "key": "shift+alt+f",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(folder)$/"
+      },
+      {
+        "command": "tsa.search.copy",
+        "key": "ctrl+c",
+        "mac": "cmd+c",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(match|file|folder)$/"
+      },
+      {
+        "command": "tsa.search.copyPath",
+        "key": "ctrl+alt+c",
+        "mac": "alt+cmd+c",
+        "win": "shift+alt+c",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(file|folder)$/"
+      },
+      {
+        "command": "tsa.search.showHover",
+        "key": "ctrl+k ctrl+i",
+        "mac": "cmd+k cmd+i",
+        "when": "tsa.search.focus"
+      },
+      {
+        "command": "tsa.search.toggleQueryDetails",
+        "key": "ctrl+shift+j",
+        "mac": "cmd+shift+j",
+        "when": "tsa.search.focus"
+      },
+      {
+        "command": "tsa.search.focusNextSearchResult",
+        "key": "f4",
+        "when": "tsa.search.hasResults && (view.tsa.search.visible || !hasSearchResult)"
+      },
+      {
+        "command": "tsa.search.focusPreviousSearchResult",
+        "key": "shift+f4",
+        "when": "tsa.search.hasResults && (view.tsa.search.visible || !hasSearchResult)"
+      },
+      {
+        "command": "tsa.search.openInEditor",
+        "key": "alt+enter",
+        "mac": "cmd+enter",
+        "when": "tsa.search.focus && tsa.search.hasResults"
+      },
+      {
+        "command": "tsa.search.addCursors",
+        "key": "ctrl+shift+l",
+        "mac": "shift+cmd+l",
+        "when": "tsa.search.focus && tsa.search.focusedRow =~ /^(match|file|folder)$/"
+      },
+      {
+        "command": "tsa.search.scrollUp",
+        "key": "ctrl+up",
+        "mac": "cmd+up",
+        "when": "tsa.search.focus && tsa.search.listFocus && !tsa.search.stickyScrollFocus && !accessibilityModeEnabled"
+      },
+      {
+        "command": "tsa.search.focusSearchFromResults",
+        "key": "ctrl+up",
+        "mac": "cmd+up",
+        "when": "tsa.search.focus && tsa.search.listFocus && !tsa.search.stickyScrollFocus && accessibilityModeEnabled"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "ctrl+a",
+        "mac": "cmd+a",
+        "when": "tsa.search.focus && !tsa.search.inputFocus"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "ctrl+alt+f",
+        "mac": "alt+cmd+f",
+        "when": "tsa.search.focus && tsa.search.listFocus"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "f3",
+        "when": "tsa.search.focus && tsa.search.listFocus"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "alt+c",
+        "mac": "alt+cmd+c",
+        "when": "tsa.search.focus && !isMac || tsa.search.focus && tsa.search.focusedRow =~ /^(match)?$/"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "alt+w",
+        "mac": "alt+cmd+w",
+        "when": "tsa.search.focus"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "alt+r",
+        "mac": "alt+cmd+r",
+        "when": "tsa.search.focus"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "alt+p",
+        "mac": "alt+cmd+p",
+        "when": "tsa.search.focus"
+      },
+      {
+        "command": "tsa.search.ignoreKey",
+        "key": "ctrl+i",
+        "mac": "cmd+i",
+        "when": "tsa.search.focus"
+      }
+    ]
+  },
+  "extensionDependencies": [
+    "TypeScriptTeam.native-preview"
+  ],
+  "engines": {
+    "vscode": "^1.126.0"
+  }
+}

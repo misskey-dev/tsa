@@ -1,0 +1,44 @@
+import { type Statement, Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Sharing extends Tsa {
+  shadowed(x: string, ys: readonly string[]) {
+    return #<Statement[]>{
+      const #<BindingIdentifier>(x) = 1;
+      #(...ys.map((x) => #<Statement>{
+        #<IdentifierReference>(x).foo();
+      }))
+    };
+  }
+
+  captured(x: string, ys: readonly string[]) {
+    return #<Statement[]>{
+      const #<BindingIdentifier>(x) = 1;
+      #(...ys.map(() => #<Statement>{
+        #<IdentifierReference>(x).foo();
+      }))
+    };
+  }
+
+  receivers(this: Sharing & { n: string }) {
+    return #<Statement[]>{
+      const #<BindingIdentifier>(this.n) = 1;
+      #(...[0].map(function (this: { n: string }) {
+        return #<Statement>{ #<IdentifierReference>(this.n).foo(); };
+      }))
+      #(...[0].map(() => #<Statement>{ #<IdentifierReference>(this.n).foo(); }))
+    };
+  }
+
+  tokens(ys: readonly string[]) {
+    const void0 = "a";
+    return #<Statement[]>{
+      const #<BindingIdentifier>(void 0 as unknown as string) = 1;
+      #(...ys.map(() => #<Statement>{
+        #<IdentifierReference>(void0 as unknown as string).foo();
+      }))
+      #(...ys.map(() => #<Statement>{
+        #<IdentifierReference>(void /* comment */ 0 as unknown as string).foo();
+      }))
+    };
+  }
+}

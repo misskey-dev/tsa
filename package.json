@@ -1,0 +1,40 @@
+{
+  "name": "tsa",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "generate": "node scripts/sandbox.ts generate",
+    "typecheck": "node scripts/sandbox.ts typecheck",
+    "test": "node scripts/sandbox.ts test",
+    "test:vscode": "node scripts/sandbox.ts vscode",
+    "lint": "node scripts/sandbox.ts lint",
+    "format": "node scripts/sandbox.ts format"
+  },
+  "devDependencies": {
+    "@misskey-dev/tsa-content-mapper": "workspace:*",
+    "@misskey-dev/tsa-loader": "workspace:*",
+    "@misskey-dev/tsa-oxc": "workspace:*",
+    "@misskey-dev/tsa-prettier-plugin": "workspace:*",
+    "@misskey-dev/tsa-runtime": "workspace:*",
+    "@misskey-dev/tsa-sandbox": "workspace:*",
+    "@misskey-dev/tsa-translator": "workspace:*",
+    "@misskey-dev/tsa-typescript": "workspace:*",
+    "@oxc-project/types": "0.163.0",
+    "@types/node": "26.6.12",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "@vscode/test-electron": "4.0.0",
+    "esbuild": "0.28.2",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "prettier": "3.10.3",
+    "rolldown": "1.5.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": "^24.24.0 || ^26.15.1"
+  }
+}

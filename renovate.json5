@@ -1,0 +1,32 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+  prHourlyLimit: 5,
+  labels: ["dependencies"],
+  dependencyDashboardApproval: true,
+  dependencyDashboard: {
+    autoclose: true,
+    osvVulnerabilitySummary: "unresolved",
+  },
+  osvVulnerabilityAlerts: true,
+  minimumReleaseAge: "7 days",
+  packageRules: [
+    {
+      matchPackageNames: ["@types/vscode"],
+      enabled: false,
+    },
+    {
+      groupName: "oxc",
+      matchPackageNames: ["/^oxc_/", "@oxc-project/types"],
+    },
+  ],
+  customManagers: [
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^scripts\\/sandbox\\/tasks\\.ts$/"],
+      matchStrings: ['const vscodeVersion = "(?<currentValue>[^"]+)";'],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "microsoft/vscode",
+    },
+  ],
+}

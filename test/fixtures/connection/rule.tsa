@@ -1,0 +1,117 @@
+import { type Expression, type Node, Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Rule<T extends string = "x"> extends Tsa {
+  static readonly label: string = "rule";
+
+  accessor count: number = 0;
+
+  abstract tag(node: Node): T;
+
+  build(inner: Expression) {
+    return #<Expression>{ #<Expression>(inner) + 1 };
+  }
+
+  over(value: string): string;
+  over(value: Node): Node;
+  over(value: string | Node) {
+    return value;
+  }
+
+  protected guarded(): number {
+    return 1;
+  }
+
+  private get hidden(): number {
+    return this.count;
+  }
+
+  private set hidden(value: number) {
+    this.count = value;
+  }
+}
+
+const mixin = <C extends abstract new (...args: any[]) => object>(base: C) => {
+  abstract class Mixin extends base {
+    extra(): number {
+      return 1;
+    }
+
+    abstract more(): number;
+  }
+  return Mixin;
+};
+
+export abstract class Mixed extends mixin(Rule) {
+  own(): number {
+    return 2;
+  }
+}
+
+export const Expressed = class extends Rule {
+  tag(node: Node): "x" {
+    return node ? "x" : "x";
+  }
+
+  pick(node: Node): Node {
+    return node;
+  }
+};
+
+export default abstract class extends Rule {
+  pick(node: Node): Node {
+    return node;
+  }
+}
+
+const concrete = <C extends new (...args: any[]) => Rule>(base: C) =>
+  class extends base {
+    tag(node: Node): "x" {
+      return node ? "x" : "x";
+    }
+
+    twice(node: Node): Node {
+      return node;
+    }
+  };
+
+export const Twice = concrete(Expressed);
+
+export const holder = {
+  Held: class extends Rule {
+    tag(node: Node): "x" {
+      return node ? "x" : "x";
+    }
+
+    held(node: Node): Node {
+      return node;
+    }
+
+    inferred() {
+      return 1;
+    }
+  },
+};
+
+export class WithField {
+  static Inner = class extends Rule {
+    tag(node: Node): "x" {
+      return node ? "x" : "x";
+    }
+
+    field(node: Node): Node {
+      return node;
+    }
+  };
+}
+
+export const fromDefault = (
+  base = class extends Rule {
+    tag(node: Node): "x" {
+      return node ? "x" : "x";
+    }
+
+    defaulted(node: Node): Node {
+      return node;
+    }
+  },
+) => base;

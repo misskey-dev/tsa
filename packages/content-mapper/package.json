@@ -1,0 +1,52 @@
+{
+  "name": "@misskey-dev/tsa-content-mapper",
+  "version": "0.0.0",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misskey-dev/tsa.git",
+    "directory": "packages/content-mapper"
+  },
+  "files": [
+    "dist",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/content-mapper.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/src/content-mapper.d.ts",
+        "default": "./dist/src/content-mapper.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sandbox.ts build"
+  },
+  "dependencies": {
+    "@misskey-dev/tsa-runtime": "workspace:*",
+    "@misskey-dev/tsa-sandbox": "workspace:*",
+    "@misskey-dev/tsa-translator": "workspace:*"
+  },
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2"
+  },
+  "typescript": {
+    "contentMapper": {
+      "exec": [
+        "node",
+        "dist/bin/sandbox.js"
+      ],
+      "extensions": [
+        ".tsa"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  }
+}

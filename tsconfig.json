@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/*/src",
+    "packages/*/bin",
+    "packages/*/rolldown.config.ts",
+    "packages/*/bundle.ts",
+    "scripts",
+    "test"
+  ],
+  "exclude": ["test/.out", "test/fixtures"],
+  "contentMappers": [{ "package": "@misskey-dev/tsa-content-mapper" }]
+}

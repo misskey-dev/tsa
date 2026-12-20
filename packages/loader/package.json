@@ -1,0 +1,49 @@
+{
+  "name": "@misskey-dev/tsa-loader",
+  "version": "0.0.0",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misskey-dev/tsa.git",
+    "directory": "packages/loader"
+  },
+  "files": [
+    "dist",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "type": "module",
+  "exports": {
+    "./node": "./src/node.ts",
+    "./vite": "./src/vite.ts",
+    "./esbuild": "./src/esbuild.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      "./node": {
+        "types": "./dist/src/node.d.ts",
+        "default": "./dist/src/node.js"
+      },
+      "./vite": {
+        "types": "./dist/src/vite.d.ts",
+        "default": "./dist/src/vite.js"
+      },
+      "./esbuild": {
+        "types": "./dist/src/esbuild.d.ts",
+        "default": "./dist/src/esbuild.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sandbox.ts build"
+  },
+  "dependencies": {
+    "@misskey-dev/tsa-translator": "workspace:*"
+  },
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2"
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  }
+}

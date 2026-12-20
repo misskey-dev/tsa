@@ -1,0 +1,58 @@
+{
+  "name": "@misskey-dev/tsa-oxc",
+  "version": "0.0.0",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misskey-dev/tsa.git",
+    "directory": "packages/oxc"
+  },
+  "files": [
+    "dist",
+    "src/generated",
+    "src/wasm.d.ts",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "THIRD-PARTY-NOTICES"
+  ],
+  "type": "module",
+  "imports": {
+    "#lazy": {
+      "types": "./src/generated/lazy.d.ts",
+      "default": "./src/generated/lazy.js"
+    },
+    "#tsa": {
+      "types": "./src/wasm.d.ts",
+      "default": "@misskey-dev/tsa-translator/wasm"
+    }
+  },
+  "exports": {
+    ".": "./src/runtime.ts",
+    "./parser": "./src/oxc.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/src/runtime.d.ts",
+        "default": "./dist/src/runtime.js"
+      },
+      "./parser": {
+        "types": "./dist/src/oxc.d.ts",
+        "default": "./dist/src/oxc.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sandbox.ts notices oxc_ast && node ../../scripts/sandbox.ts build"
+  },
+  "dependencies": {
+    "@misskey-dev/tsa-runtime": "workspace:*",
+    "@misskey-dev/tsa-translator": "workspace:*"
+  },
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2"
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  }
+}

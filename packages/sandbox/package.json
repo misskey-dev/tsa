@@ -1,0 +1,44 @@
+{
+  "name": "@misskey-dev/tsa-sandbox",
+  "version": "0.0.0",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misskey-dev/tsa.git",
+    "directory": "packages/sandbox"
+  },
+  "files": [
+    "dist",
+    "sandbox.sb",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/sandbox.ts",
+    "./script": "./src/script.ts",
+    "./sandbox.sb": "./sandbox.sb"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/src/sandbox.d.ts",
+        "default": "./dist/src/sandbox.js"
+      },
+      "./script": {
+        "types": "./dist/src/script.d.ts",
+        "default": "./dist/src/script.js"
+      },
+      "./sandbox.sb": "./sandbox.sb"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sandbox.ts build"
+  },
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2"
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  }
+}

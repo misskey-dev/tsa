@@ -1,0 +1,58 @@
+x = (a #= #<Expression>{ a }) #= #<Expression>{ b };
+x = (a #= #<Expression>{ a }) < c;
+x = c < (a #= #<Expression>{ a });
+x = a < b #= #<Expression>{ a };
+x = a + b #= #<Expression>{ a } == c;
+x = !(n #= #<Expression>{ a });
+x = (a, b) #= #<Expression>{ a };
+x = #<Statement[]>{ /* only */ };
+x = #<Statement[]>{ // only
+};
+x = #<Statement[]>{ /* a */ b; /* c */ };
+x = #<Statement[]>{
+  // lead
+  b;
+
+  // tail
+};
+x = #<JSXEmptyExpression>{ };
+x = #<JSXEmptyExpression>{ /* e */ };
+x = #<Expression>{ a /* after */ };
+x = #</* t */ Expression>{ a };
+x = #<Statement[]>{ #(...xs)
+ a; };
+x = #<Statement[]>{ a; #(...xs) };
+x = #<ClassElement[]>{ #(...xs)
+ a = 1; };
+x = #<TSSignature[]>{ #(...xs)
+ a: A; };
+type T = { #(...xs)
+ b: B };
+class C extends Tsa {
+  #(...ms)
+  a = 1;
+}
+x = #<Expression[]>{ (a, b), c };
+x = #<ArrayPatternElement[]>{ a, , };
+x = #<Expression>{ a, b };
+x = #<Statement>{ ({}); };
+f(#((a, b)), #(...(a, b)));
+import #<BindingIdentifier>(d), { #<IdentifierName>(n) } from "m";
+x = #<Program>{ "use strict"; /* c */ a; };
+x = #<Statement[]>{ a;; b; };
+x = #<EmptyStatement>{ ; };
+x = #<ObjectPropertyKind[]>{ "a": 1, "b-c": 2 };
+x = #<Expression>{ { "a": 1 } };
+x = #<TSType>{ (A | B)[] };
+x = #<TSType[]>{ A | B, C };
+x = #<BindingProperty[]>{ a, b: c };
+x = #<ParamPattern>{ a, b = 1, ...c };
+x = #<ImportDeclarationSpecifier[]>{ a, * as b };
+x = #<SwitchCase[]>{ case 1: a(); break; default: };
+x = #<Decorator[]>{ @a @b() };
+x = #<TemplateElement[]>{ `a${ }b${ }c` };
+x = #<Hashbang>{ #!/usr/bin/env node
+};
+x = f(#<Statement>{ a; });
+x = f((y) => #<Statement>{ a; });
+x = f((y) => (z) => #<Statement>{ a; });

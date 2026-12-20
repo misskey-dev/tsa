@@ -1,0 +1,27 @@
+import { Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Untyped extends Tsa {
+  named(path: string) {
+    return #<Statement[]>{
+      import { components, helper } from #<StringLiteral>(path);
+      const note: components["schemas"]["Note"] = helper(1);
+    };
+  }
+
+  typeOnly(path: string) {
+    return #<Statement[]>{
+      import type { components } from #<StringLiteral>(path);
+      const note: components["schemas"]["Note"] = 1;
+    };
+  }
+
+  whole(path: string) {
+    return #<Statement[]>{
+      import * as all from #<StringLiteral>(path);
+      import fallback from #<StringLiteral>(path);
+      const loaded = await import(#<StringLiteral>(path));
+      const note: all.components = fallback(loaded.value);
+      type Typed = typeof import(#<StringLiteral>(path)).value;
+    };
+  }
+}

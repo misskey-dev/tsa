@@ -1,0 +1,37 @@
+import { Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Rule extends Tsa {
+	// @ts-expect-error
+	label: number = "rule";
+	expected(name: string) {
+		return #<Expression>{ f(
+			// @ts-expect-error
+			#(name)) };
+	}
+	ignored(name: string) {
+		return #<Expression>{ f(
+			// @ts-ignore
+			#(name)) };
+	}
+	reported(name: string) {
+		return #<Expression>{ f(
+			#(name)) };
+	}
+	guarded() {
+		return #<Statement>{ {
+			const x = 1;
+			// @ts-expect-error
+			x = 2;
+		} };
+	}
+	mixed(name: string) {
+		return #<Statement>{ {
+			// @ts-expect-error
+			const y = #(name);
+		} };
+	}
+	unused() {
+		// @ts-expect-error
+		return 1;
+	}
+}

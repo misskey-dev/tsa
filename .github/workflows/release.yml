@@ -1,0 +1,35 @@
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      TSA_SANDBOX: optional
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: rustup toolchain install
+      - run: pnpm install --frozen-lockfile
+      - run: cargo fetch
+        env:
+          CARGO_HOME: ${{ github.workspace }}/.cargo-home
+      - run: pnpm -r exec npm pkg set "version=${TAG#v}"
+      - run: pnpm build
+      - run: pnpm -r publish --access public --no-git-checks
+      - run: pnpm run package
+        working-directory: packages/vscode
+      - run: pnpm exec vsce publish --oidc --packagePath "language-tsa-${TAG#v}.vsix"
+        working-directory: packages/vscode

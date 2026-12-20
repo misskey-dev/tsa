@@ -1,0 +1,36 @@
+{
+  "name": "@misskey-dev/tsa-runtime",
+  "version": "0.0.0",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misskey-dev/tsa.git",
+    "directory": "packages/runtime"
+  },
+  "files": [
+    "dist",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/runtime.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/src/runtime.d.ts",
+        "default": "./dist/src/runtime.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sandbox.ts build"
+  },
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2"
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  }
+}

@@ -1,0 +1,15 @@
+import { Tsa, declare } from "@misskey-dev/tsa-runtime";
+
+export abstract class Generator extends Tsa {
+  @declare(#{
+    declare module #<StringLiteral>(path) {
+      const version: string;
+    }
+  })
+  build(path: string) {
+    return #<Statement[]>{
+      import { version, missing } from #<StringLiteral>(path);
+      const count: number = version;
+    };
+  }
+}

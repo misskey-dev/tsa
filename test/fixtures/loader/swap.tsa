@@ -1,0 +1,12 @@
+import { oxc } from "@misskey-dev/tsa-oxc";
+import { Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Swap extends Tsa {
+  swap(node: unknown) {
+    if (node #= #<Expression>{ #(const a) - #(const b) }) return #<Expression>{ #(b) - #(a) };
+    return undefined;
+  }
+}
+
+@oxc
+export class Oxc extends Swap {}

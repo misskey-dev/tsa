@@ -1,0 +1,11 @@
+node_modules
+target
+dist
+/test/.out
+*.vsix
+/.vscode-test
+/.cargo-home
+/packages/*/LICENSE
+/packages/*/LICENSE-*
+/packages/*/THIRD-PARTY-NOTICES
+/packages/*/COPYRIGHT-library.html

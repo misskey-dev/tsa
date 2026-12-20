@@ -1,0 +1,61 @@
+{
+  "name": "@misskey-dev/tsa-translator",
+  "version": "0.0.0",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misskey-dev/tsa.git",
+    "directory": "packages/translator"
+  },
+  "files": [
+    "dist",
+    "target/wasm32-unknown-unknown/release/tsa.wasm",
+    "src/wasm.d.ts",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "THIRD-PARTY-NOTICES",
+    "COPYRIGHT-library.html"
+  ],
+  "type": "module",
+  "imports": {
+    "#tsa": {
+      "types": "./src/wasm.d.ts",
+      "default": "./target/wasm32-unknown-unknown/release/tsa.wasm"
+    }
+  },
+  "exports": {
+    ".": "./src/translate.ts",
+    "./diagnostics": "./src/diagnostics.ts",
+    "./parser": "./src/parser.ts",
+    "./wasm": "./target/wasm32-unknown-unknown/release/tsa.wasm"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/src/translate.d.ts",
+        "default": "./dist/src/translate.js"
+      },
+      "./diagnostics": {
+        "types": "./dist/src/diagnostics.d.ts",
+        "default": "./dist/src/diagnostics.js"
+      },
+      "./parser": {
+        "types": "./dist/src/parser.d.ts",
+        "default": "./dist/src/parser.js"
+      },
+      "./wasm": "./target/wasm32-unknown-unknown/release/tsa.wasm"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sandbox.ts cargo && node ../../scripts/sandbox.ts build"
+  },
+  "dependencies": {
+    "@misskey-dev/tsa-runtime": "workspace:*"
+  },
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2"
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  }
+}

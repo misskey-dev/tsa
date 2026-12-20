@@ -1,0 +1,42 @@
+import type { BindingPattern, ClassElement, Statement } from "@misskey-dev/tsa-runtime";
+import { Tsa, declare } from "@misskey-dev/tsa-runtime";
+
+export abstract class Placement extends Tsa {
+  @declare(#{
+    let s: string;
+    let o: { a: number };
+    let f: (callback: (value: number) => void) => void;
+    interface Shape { size: number }
+  })
+  statements(p: BindingPattern) {
+    return #<Statement[]>{
+      with (o) {
+        a.toFixed(s.length);
+      }
+      this.#secret = s;
+      super.method(s);
+      delete s;
+      outer: for (const c of s) c;
+      switch (s) { case "a": s; case "b": s; }
+      const copy = s;
+      items.forEach((item) => item + s);
+      f((value) => s);
+      function g(#(p)) { return s; }
+      function h(): number { return s; }
+      const typed: number = s;
+      const { length, missing } = s;
+      class C implements Shape { size = s; }
+      if (#private in s) s;
+    };
+  }
+
+  @declare(#{
+    let s: string;
+  })
+  members() {
+    return #<ClassElement[]>{
+      override size: number = s;
+      method(): string { return this.other + s; }
+    };
+  }
+}

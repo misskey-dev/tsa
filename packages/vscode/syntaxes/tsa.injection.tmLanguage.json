@@ -1,0 +1,1587 @@
+{
+  "scopeName": "tsa.injection",
+  "injectionSelector": "L:source.tsa -comment -(string -(string meta.embedded)) -(meta.embedded string -(meta.embedded string meta.embedded)) -(string meta.embedded string -(string meta.embedded string meta.embedded)) -(meta.embedded string meta.embedded string -(meta.embedded string meta.embedded string meta.embedded)) -(string meta.embedded string meta.embedded string -(string meta.embedded string meta.embedded string meta.embedded)) -(meta.embedded string meta.embedded string meta.embedded string -(meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(string meta.embedded string meta.embedded string meta.embedded string -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string -(meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded string meta.embedded)) -(meta.jsx.children -(meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded)) -(meta.jsx.children meta.embedded meta.jsx.children -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded)) -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children -(meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded meta.jsx.children meta.embedded))",
+  "patterns": [
+    {
+      "include": "#pattern-operator"
+    },
+    {
+      "include": "#atom"
+    }
+  ],
+  "repository": {
+    "line-comment": {
+      "match": "(^[\\t ]+)?(//).*\\n?",
+      "name": "comment.line.double-slash.tsa",
+      "captures": {
+        "1": {
+          "name": "punctuation.whitespace.comment.leading.tsa"
+        },
+        "2": {
+          "name": "punctuation.definition.comment.tsa"
+        }
+      }
+    },
+    "pattern-operator": {
+      "match": "#=",
+      "name": "keyword.operator.pattern.tsa"
+    },
+    "atom": {
+      "name": "meta.atom.tsa",
+      "begin": "(#)(?=[<({])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.operator.atom.tsa"
+        }
+      },
+      "end": "(?<=[)}])|(?=[^\\s</{(]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#quote-statements"
+        },
+        {
+          "include": "#quote-expression"
+        },
+        {
+          "include": "#quote-type"
+        },
+        {
+          "include": "#quote-tuple-elements"
+        },
+        {
+          "include": "#quote-return-type"
+        },
+        {
+          "include": "#quote-type-parameter"
+        },
+        {
+          "include": "#quote-type-parameters"
+        },
+        {
+          "include": "#quote-type-arguments"
+        },
+        {
+          "include": "#quote-type-annotation"
+        },
+        {
+          "include": "#quote-class-members"
+        },
+        {
+          "include": "#quote-class-body"
+        },
+        {
+          "include": "#quote-object-members"
+        },
+        {
+          "include": "#quote-parameters"
+        },
+        {
+          "include": "#quote-object-binding-elements"
+        },
+        {
+          "include": "#quote-specifiers"
+        },
+        {
+          "include": "#quote-decorator"
+        },
+        {
+          "include": "#quote-hashbang"
+        },
+        {
+          "include": "#quote-jsx"
+        },
+        {
+          "include": "#quote-jsx-children"
+        },
+        {
+          "include": "#quote-jsx-tags"
+        },
+        {
+          "include": "#quote-jsx-names"
+        },
+        {
+          "include": "#quote-jsx-attributes"
+        },
+        {
+          "include": "#quote-jsx-containers"
+        },
+        {
+          "include": "#quote-jsx-expression"
+        },
+        {
+          "include": "#quote-template-element"
+        },
+        {
+          "include": "#quote-template-elements"
+        },
+        {
+          "include": "#quote-empty-body-function"
+        },
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "include": "#quote-untyped"
+        },
+        {
+          "include": "#body"
+        },
+        {
+          "include": "#hole"
+        }
+      ]
+    },
+    "goal": {
+      "name": "meta.type.parameters.tsa",
+      "begin": "\\G(<)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.typeparameters.begin.tsa"
+        }
+      },
+      "end": "(>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.typeparameters.end.tsa"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.ts#type"
+        }
+      ]
+    },
+    "quote-statements": {
+      "begin": "\\G(?=<\\s*(?:Program|Statement|Declaration|FunctionDeclaration|TSDeclareFunction|ClassDeclaration|ModuleDeclaration|BlockStatement|VariableDeclaration|EmptyStatement|ExpressionStatement|IfStatement|DoWhileStatement|WhileStatement|ForStatement|ForInStatement|ForOfStatement|ContinueStatement|BreakStatement|ReturnStatement|WithStatement|SwitchStatement|LabeledStatement|ThrowStatement|TryStatement|DebuggerStatement|ImportDeclaration|ExportNamedDeclaration|ExportDefaultDeclaration|ExportAllDeclaration|TSEnumDeclaration|TSTypeAliasDeclaration|TSInterfaceDeclaration|TSModuleDeclaration|TSGlobalDeclaration|TSImportEqualsDeclaration|TSExportAssignment|TSNamespaceExportDeclaration|SwitchCase|ForStatementInit|ForStatementLeft|ExportDefaultDeclarationKind|Directive|CatchClause|FunctionBody|TSEnumBody|TSModuleBlock)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#statements"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-expression": {
+      "begin": "\\G(?=<\\s*(?:Expression|MemberExpression|ChainElement|TSLiteral|IdentifierReference|ThisExpression|ArrayExpression|ObjectExpression|TemplateLiteral|TaggedTemplateExpression|ComputedMemberExpression|StaticMemberExpression|PrivateFieldExpression|CallExpression|NewExpression|MetaProperty|UpdateExpression|UnaryExpression|BinaryExpression|PrivateInExpression|LogicalExpression|ConditionalExpression|AssignmentExpression|SequenceExpression|AwaitExpression|ChainExpression|ParenthesizedExpression|ArrowFunctionExpression|FunctionExpression|ClassExpression|YieldExpression|ImportExpression|V8IntrinsicExpression|BooleanLiteral|NullLiteral|NumericLiteral|StringLiteral|BigIntLiteral|RegExpLiteral|TSAsExpression|TSSatisfiesExpression|TSTypeAssertion|TSNonNullExpression|TSInstantiationExpression|Argument|SpreadElement|ArrayExpressionElement|PropertyKey|IdentifierName|PrivateIdentifier|ImportAttributeKey|TSEnumMember|TSEnumMemberName|TSModuleReference|TSExternalModuleReference|TSTypeQueryExprName|AssignmentTarget|SimpleAssignmentTarget|AssignmentTargetPattern|ArrayAssignmentTarget|ObjectAssignmentTarget|AssignmentTargetMaybeDefault|AssignmentTargetWithDefault|ArrayAssignmentTargetElement|AssignmentTargetRest|LabelIdentifier|Super)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#expression"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-type": {
+      "begin": "\\G(?=<\\s*(?:TSType|TSLiteralType|TSConditionalType|TSUnionType|TSIntersectionType|TSParenthesizedType|TSTypeOperator|TSArrayType|TSIndexedAccessType|TSTupleType|TSAnyKeyword|TSStringKeyword|TSBooleanKeyword|TSNumberKeyword|TSNeverKeyword|TSUnknownKeyword|TSNullKeyword|TSUndefinedKeyword|TSVoidKeyword|TSSymbolKeyword|TSThisType|TSObjectKeyword|TSBigIntKeyword|TSTypeReference|TSTypeLiteral|TSInferType|TSTypeQuery|TSImportType|TSFunctionType|TSConstructorType|TSMappedType|TSTemplateLiteralType|JSDocNullableType|JSDocNonNullableType|JSDocUnknownType|TSTypeName|TSQualifiedName|TSTypePredicateName|TSImportTypeQualifier|TSImportTypeQualifiedName|TSClassImplements|TSInterfaceHeritage|TSIntrinsicKeyword)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#type"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-tuple-elements": {
+      "begin": "\\G(?=<\\s*(?:TSTupleElement|TSNamedTupleMember|TSOptionalType|TSRestType)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "match": "\\.\\.\\.",
+              "name": "keyword.operator.rest.tsa"
+            },
+            {
+              "match": "(?<![$_[:alnum:]])(?:(?<=\\.\\.\\.)|(?<!\\.))([$_[:alpha:]][$_[:alnum:]]*)\\s*(\\?)?\\s*(:)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.label.tsa"
+                },
+                "2": {
+                  "name": "keyword.operator.optional.tsa"
+                },
+                "3": {
+                  "name": "punctuation.separator.label.tsa"
+                }
+              }
+            },
+            {
+              "include": "source.ts#type"
+            },
+            {
+              "include": "source.ts#punctuation-comma"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-return-type": {
+      "begin": "\\G(?=<\\s*(?:TSTypePredicate)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#return-type-core"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-type-parameter": {
+      "begin": "\\G(?=<\\s*(?:TSTypeParameter)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "match": "(?<![.$_[:alnum:]])(?:const|in|out|extends)(?![$_[:alnum:]])",
+              "name": "storage.modifier.tsa"
+            },
+            {
+              "match": "=(?!>)",
+              "name": "keyword.operator.assignment.tsa"
+            },
+            {
+              "include": "source.ts#type"
+            },
+            {
+              "include": "source.ts#punctuation-comma"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-type-parameters": {
+      "begin": "\\G(?=<\\s*(?:TSTypeParameterDeclaration)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.ts#type-parameters"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-type-arguments": {
+      "begin": "\\G(?=<\\s*(?:TSTypeParameterInstantiation)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.ts#type-arguments"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-type-annotation": {
+      "begin": "\\G(?=<\\s*(?:TSTypeAnnotation)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.ts#type-annotation"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-class-members": {
+      "begin": "\\G(?=<\\s*(?:ClassElement|TSIndexSignature|MethodDefinition|TSAbstractMethodDefinition|PropertyDefinition|TSAbstractPropertyDefinition|AccessorProperty|TSAbstractAccessorProperty|StaticBlock|TSSignature|TSPropertySignature|TSCallSignatureDeclaration|TSMethodSignature|TSConstructSignatureDeclaration)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(?=\\{)",
+          "end": "(?<=\\})",
+          "patterns": [
+            {
+              "include": "source.ts#class-or-interface-body"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-class-body": {
+      "begin": "\\G(?=<\\s*(?:ClassBody|TSInterfaceBody)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.ts#class-or-interface-body"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-object-members": {
+      "begin": "\\G(?=<\\s*(?:ObjectPropertyKind|ObjectProperty|ObjectMethodProperty|AssignmentTargetProperty|AssignmentTargetPropertyIdentifier|AssignmentTargetPropertyProperty|ImportAttribute)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#object-member"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-parameters": {
+      "begin": "\\G(?=<\\s*(?:ParamPattern|FormalParameter|FormalParameterRest|TSParameterProperty|TSThisParameter|TSIndexSignatureName|BindingPattern|BindingIdentifier|ObjectPattern|ArrayPattern|AssignmentPattern|ArrayPatternElement|BindingRestElement|VariableDeclarator)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#type-annotation"
+            },
+            {
+              "include": "source.ts#function-parameters-body"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-object-binding-elements": {
+      "begin": "\\G(?=<\\s*(?:BindingProperty)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#parameter-object-binding-element"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-specifiers": {
+      "begin": "\\G(?=<\\s*(?:ImportSpecifier|ExportSpecifier|ModuleExportName|ImportNamespaceSpecifier|ImportDefaultSpecifier|ImportDeclarationSpecifier)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#import-export-block"
+            },
+            {
+              "include": "source.ts#import-export-clause"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-hashbang": {
+      "begin": "\\G(?=<\\s*(?:Hashbang)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "name": "comment.line.shebang.tsa",
+              "match": "(#!).*",
+              "captures": {
+                "1": {
+                  "name": "punctuation.definition.comment.tsa"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "quote-jsx": {
+      "begin": "\\G(?=<\\s*(?:JSXElement|JSXFragment)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.tsx#jsx"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-jsx-children": {
+      "begin": "\\G(?=<\\s*(?:JSXText|JSXChild)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "contentName": "meta.jsx.children.tsa",
+          "patterns": [
+            {
+              "include": "source.tsx#jsx-children"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-template-element": {
+      "begin": "\\G(?=<\\s*(?:TemplateElement)\\s*>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "applyEndPatternLast": 1,
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "contentName": "string.template.tsa",
+              "begin": "(?<=\\{)(?<!\\$\\{)\\s*(\\})",
+              "beginCaptures": {
+                "1": {
+                  "name": "string.template.tsa punctuation.definition.string.template.begin.tsa"
+                }
+              },
+              "end": "(`|\\$\\{)",
+              "endCaptures": {
+                "1": {
+                  "name": "string.template.tsa punctuation.definition.string.template.end.tsa"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "source.ts#string-character-escape"
+                }
+              ]
+            },
+            {
+              "contentName": "string.template.tsa",
+              "begin": "(`)",
+              "beginCaptures": {
+                "1": {
+                  "name": "string.template.tsa punctuation.definition.string.template.begin.tsa"
+                }
+              },
+              "end": "(`|\\$\\{)",
+              "endCaptures": {
+                "1": {
+                  "name": "string.template.tsa punctuation.definition.string.template.end.tsa"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "source.ts#string-character-escape"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "quote-template-elements": {
+      "begin": "\\G(?=<\\s*(?:TemplateElement)\\s*\\[\\s*\\]\\s*>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "name": "string.template.tsa",
+              "begin": "(`)",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.template.begin.tsa"
+                }
+              },
+              "end": "(`)",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.template.end.tsa"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "source.ts#string-character-escape"
+                },
+                {
+                  "name": "meta.template.expression.tsa",
+                  "begin": "(\\$\\{)",
+                  "beginCaptures": {
+                    "1": {
+                      "name": "punctuation.definition.template-expression.begin.tsa"
+                    }
+                  },
+                  "end": "(\\})",
+                  "endCaptures": {
+                    "1": {
+                      "name": "punctuation.definition.template-expression.end.tsa"
+                    }
+                  },
+                  "patterns": [
+                    {
+                      "include": "source.ts#comment"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "quote-jsx-tags": {
+      "begin": "\\G(?=<\\s*(?:JSXOpeningElement|JSXClosingElement|JSXOpeningFragment|JSXClosingFragment)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "match": "(</)\\s*(?:(?:([$_[:alpha:]][-$._[:alnum:]]*)(?<![-.])(:))?((?:[a-z][0-9a-z]*|([$_[:alpha:]][-$._[:alnum:]]*))(?<![-.]))(?![-$._[:alnum:]]))?\\s*(>)",
+              "captures": {
+                "1": {
+                  "name": "punctuation.definition.tag.begin.tsa"
+                },
+                "2": {
+                  "name": "entity.name.tag.namespace.tsa"
+                },
+                "3": {
+                  "name": "punctuation.separator.namespace.tsa"
+                },
+                "4": {
+                  "name": "entity.name.tag.tsa"
+                },
+                "5": {
+                  "name": "support.class.component.tsa"
+                },
+                "6": {
+                  "name": "punctuation.definition.tag.end.tsa"
+                }
+              }
+            },
+            {
+              "name": "meta.tag.tsa",
+              "begin": "(<)\\s*(?:(?:([$_[:alpha:]][-$._[:alnum:]]*)(?<![-.])(:))?((?:[a-z][0-9a-z]*|([$_[:alpha:]][-$._[:alnum:]]*))(?<![-.]))(?![-$._[:alnum:]]))?",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.tag.begin.tsa"
+                },
+                "2": {
+                  "name": "entity.name.tag.namespace.tsa"
+                },
+                "3": {
+                  "name": "punctuation.separator.namespace.tsa"
+                },
+                "4": {
+                  "name": "entity.name.tag.tsa"
+                },
+                "5": {
+                  "name": "support.class.component.tsa"
+                }
+              },
+              "end": "(/?>)",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.tag.end.tsa"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "source.ts#comment"
+                },
+                {
+                  "include": "source.tsx#type-arguments"
+                },
+                {
+                  "include": "source.tsx#jsx-tag-attributes"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "quote-jsx-names": {
+      "begin": "\\G(?=<\\s*(?:JSXElementName|JSXIdentifier|JSXNamespacedName|JSXMemberExpression|JSXMemberExpressionObject)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "match": "(?:([$_[:alpha:]][-$._[:alnum:]]*)(?<![-.])(:))?((?:[a-z][0-9a-z]*|([$_[:alpha:]][-$._[:alnum:]]*))(?<![-.]))(?![-$._[:alnum:]])",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.namespace.tsa"
+                },
+                "2": {
+                  "name": "punctuation.separator.namespace.tsa"
+                },
+                "3": {
+                  "name": "entity.name.tag.tsa"
+                },
+                "4": {
+                  "name": "support.class.component.tsa"
+                }
+              }
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.comma.tsa"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-jsx-attributes": {
+      "begin": "\\G(?=<\\s*(?:JSXAttributeItem|JSXAttribute|JSXSpreadAttribute|JSXAttributeName|JSXAttributeValue)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.tsx#jsx"
+            },
+            {
+              "match": "(?:([$_[:alpha:]][-$._[:alnum:]]*)(:))?([$_[:alpha:]][-$_[:alnum:]]*)",
+              "captures": {
+                "1": {
+                  "name": "entity.other.attribute-name.namespace.tsa"
+                },
+                "2": {
+                  "name": "punctuation.separator.namespace.tsa"
+                },
+                "3": {
+                  "name": "entity.other.attribute-name.tsa"
+                }
+              }
+            },
+            {
+              "match": "=",
+              "name": "keyword.operator.assignment.tsa"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.comma.tsa"
+            },
+            {
+              "include": "source.tsx#jsx-string-double-quoted"
+            },
+            {
+              "include": "source.tsx#jsx-string-single-quoted"
+            },
+            {
+              "include": "source.tsx#jsx-evaluated-code"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-jsx-containers": {
+      "begin": "\\G(?=<\\s*(?:JSXExpressionContainer|JSXSpreadChild)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.tsx#jsx-evaluated-code"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.comma.tsa"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-jsx-expression": {
+      "begin": "\\G(?=<\\s*(?:JSXExpression|JSXEmptyExpression)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.tsx#expression"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-empty-body-function": {
+      "begin": "\\G(?=<\\s*(?:TSEmptyBodyFunctionExpression)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "name": "storage.modifier.async.tsa",
+              "match": "\\basync\\b"
+            },
+            {
+              "name": "keyword.generator.asterisk.tsa",
+              "match": "\\*"
+            },
+            {
+              "include": "source.ts#type-parameters"
+            },
+            {
+              "include": "source.ts#function-parameters"
+            },
+            {
+              "include": "source.ts#return-type"
+            },
+            {
+              "include": "source.ts#punctuation-semicolon"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-decorator": {
+      "begin": "\\G(?=<\\s*(?:Decorator)\\s*(?:\\[\\s*\\]\\s*)?>)",
+      "end": "(?<=\\})|(?!\\G)(?=[^\\s/{]|/(?![*/]))",
+      "patterns": [
+        {
+          "include": "#goal"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "name": "meta.block.tsa",
+          "begin": "(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "end": "(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.tsa"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.ts#comment"
+            },
+            {
+              "include": "source.ts#decorator"
+            }
+          ]
+        }
+      ]
+    },
+    "quote-untyped": {
+      "begin": "\\G(\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.block.tsa"
+        }
+      },
+      "end": "(\\})",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.block.tsa"
+        }
+      },
+      "name": "meta.block.tsa",
+      "patterns": [
+        {
+          "include": "source.ts#statements"
+        }
+      ]
+    },
+    "body": {
+      "name": "meta.block.tsa",
+      "begin": "(\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.block.tsa"
+        }
+      },
+      "end": "(\\})",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.block.tsa"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#balanced"
+        }
+      ]
+    },
+    "balanced": {
+      "patterns": [
+        {
+          "include": "source.ts#string"
+        },
+        {
+          "include": "source.ts#regex"
+        },
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "match": "(?<![$_[:alnum:]])(?:as|satisfies)(?![$_[:alnum:]])"
+        },
+        {
+          "include": "source.ts#expression-operators"
+        },
+        {
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#balanced"
+            }
+          ]
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            {
+              "include": "#balanced"
+            }
+          ]
+        },
+        {
+          "begin": "\\[",
+          "end": "\\]",
+          "patterns": [
+            {
+              "include": "#balanced"
+            }
+          ]
+        }
+      ]
+    },
+    "hole": {
+      "name": "meta.hole.tsa",
+      "begin": "(\\()",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.hole.begin.tsa"
+        }
+      },
+      "end": "(\\))",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.hole.end.tsa"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#hole-head"
+        },
+        {
+          "include": "source.ts#expression"
+        }
+      ]
+    },
+    "hole-head": {
+      "begin": "\\G(?=\\s|$|/[*/]|\\.\\.\\.|[$_[:alpha:]][$_[:alnum:]]*\\s*:|const(?![$_[:alnum:]])|let(?![$_[:alnum:]])(?=\\s*(?:$|/[*/]|[$_[:alpha:]]))|void(?=\\s*(?:/\\*(?:[^*]|\\*(?!/))*\\*/\\s*)*\\)))",
+      "end": "(?=\\S)",
+      "applyEndPatternLast": true,
+      "patterns": [
+        {
+          "include": "source.ts#comment"
+        },
+        {
+          "include": "#hole-label"
+        },
+        {
+          "include": "#hole-spread"
+        },
+        {
+          "include": "#hole-const"
+        },
+        {
+          "include": "#hole-let"
+        },
+        {
+          "include": "#hole-wildcard"
+        }
+      ]
+    },
+    "hole-label": {
+      "captures": {
+        "1": {
+          "name": "entity.name.label.tsa"
+        },
+        "2": {
+          "name": "punctuation.separator.label.tsa"
+        }
+      },
+      "match": "\\G\\s*([$_[:alpha:]][$_[:alnum:]]*)\\s*(:)"
+    },
+    "hole-spread": {
+      "match": "\\.\\.\\.",
+      "name": "keyword.operator.spread.tsa"
+    },
+    "hole-const": {
+      "begin": "(const)(?![$_[:alnum:]])",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.tsa"
+        }
+      },
+      "end": "([$_[:alpha:]][$_[:alnum:]]*)|(?=[^\\s/]|/(?![*/]))",
+      "endCaptures": {
+        "1": {
+          "name": "variable.other.constant.tsa"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.ts#comment"
+        }
+      ]
+    },
+    "hole-let": {
+      "begin": "(let)(?![$_[:alnum:]])(?=\\s*(?:$|/[*/]|[$_[:alpha:]]))",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.tsa"
+        }
+      },
+      "end": "([$_[:alpha:]][$_[:alnum:]]*)|(?=[^\\s/]|/(?![*/]))",
+      "endCaptures": {
+        "1": {
+          "name": "variable.other.readwrite.tsa"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.ts#comment"
+        }
+      ]
+    },
+    "hole-wildcard": {
+      "match": "(void)(?=\\s*(?:/\\*(?:[^*]|\\*(?!/))*\\*/\\s*)*\\))",
+      "captures": {
+        "1": {
+          "name": "keyword.operator.expression.void.tsa"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,153 @@
+import { oxc } from "@misskey-dev/tsa-oxc";
+import type * as ESTree from "@misskey-dev/tsa-oxc";
+import type { Expression, Node } from "@misskey-dev/tsa-runtime";
+import Anonymous, {
+  Expressed,
+  fromDefault,
+  holder,
+  Mixed,
+  Rule,
+  Twice,
+  WithField,
+} from "./rule.tsa";
+import { Sub } from "./sub.ts";
+import { Tagged } from "./tagged.tsa";
+
+declare const plain: (value: abstract new (...args: never) => object) => void;
+
+@oxc
+export class Oxc extends Rule {
+  tag(node: ESTree.Node): "x" {
+    return node.type ? "x" : "x";
+  }
+
+  protected guarded(): number {
+    return super.guarded() + Oxc.label.length;
+  }
+}
+
+@oxc
+export class Missing extends Rule {}
+
+@oxc
+export class Generic<T extends string> extends Rule<T> {
+  tag(node: ESTree.Node): T {
+    return node.type as T;
+  }
+}
+
+@oxc
+export class OxcMixed extends Mixed {
+  tag(node: ESTree.Node): "x" {
+    return node.type ? "x" : "x";
+  }
+
+  own(): number {
+    return super.own() + this.extra();
+  }
+
+  extra(): number {
+    return 3;
+  }
+
+  more(): number {
+    return 4;
+  }
+}
+
+@oxc
+export class MixedMissing extends Mixed {
+  tag(node: ESTree.Node): "x" {
+    return node.type ? "x" : "x";
+  }
+}
+
+@oxc
+export class ViaSub extends Sub {}
+
+@plain
+export class Plain extends Rule {
+  tag(node: Node): "x" {
+    return node ? "x" : "x";
+  }
+}
+
+export const local = (): ESTree.Expression => {
+  @oxc
+  class Local extends Rule {
+    tag(node: ESTree.Node): "x" {
+      return node.type ? "x" : "x";
+    }
+  }
+  return new Local().build(null! as ESTree.Expression);
+};
+
+export const built: ESTree.Expression = new Oxc().build(null! as ESTree.Expression);
+export const generic: "a" = new Generic<"a">().tag(null! as ESTree.Node);
+export const inherited: "x" = new ViaSub().tag(null! as ESTree.Node);
+export const plainly: Expression = new Plain().build(null! as Expression);
+export const overloaded: ESTree.Node = new Oxc().over(null! as ESTree.Node);
+export const counted: number = new Oxc().count;
+
+@oxc
+export class OxcTagged extends Tagged {
+  tag(node: ESTree.Node): string {
+    return node.type;
+  }
+}
+
+export const described: string = new OxcTagged().describe(null! as ESTree.Node);
+
+@oxc
+export class OxcExpressed extends Expressed {
+  pick(node: ESTree.Node): ESTree.Node {
+    return node;
+  }
+}
+
+@oxc
+export class OxcAnonymous extends Anonymous {
+  tag(node: ESTree.Node): "x" {
+    return node.type ? "x" : "x";
+  }
+
+  pick(node: ESTree.Node): ESTree.Node {
+    return node;
+  }
+}
+
+@oxc
+export class OxcTwice extends Twice {
+  twice(node: ESTree.Node): ESTree.Node {
+    return node;
+  }
+}
+
+@oxc
+export class OxcHeld extends holder.Held {
+  held(node: ESTree.Node): ESTree.Node {
+    return node;
+  }
+}
+
+@oxc
+export class OxcField extends WithField.Inner {
+  field(node: ESTree.Node): ESTree.Node {
+    return node;
+  }
+}
+
+const Defaulted = fromDefault();
+
+@oxc
+export class OxcDefaulted extends Defaulted {
+  defaulted(node: ESTree.Node): ESTree.Node {
+    return node;
+  }
+}
+
+export const twiced: ESTree.Node = new OxcTwice().twice(null! as ESTree.Node);
+export const inferred: number = new OxcHeld().inferred();
+export const picked: ESTree.Node = new OxcAnonymous().pick(null! as ESTree.Node);
+export const walked: ESTree.Program = new Oxc().walk(null! as ESTree.Program, () => undefined);
+export const mixedWalked: ESTree.Program = new OxcMixed().walk(null! as ESTree.Program, () => undefined);

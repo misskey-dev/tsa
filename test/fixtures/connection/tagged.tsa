@@ -1,0 +1,9 @@
+import type { Node } from "@misskey-dev/tsa-runtime";
+
+export abstract class Tagged {
+  abstract tag(node: Node): string;
+
+  describe(node: Node): string {
+    return this.tag(node);
+  }
+}

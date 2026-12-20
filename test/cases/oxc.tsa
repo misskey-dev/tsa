@@ -1,0 +1,14 @@
+import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+import { oxc } from "@misskey-dev/tsa-oxc";
+
+export abstract class PreferIncludes extends Tsa {
+  replace(node: Node) {
+    if (node #= #<Expression>{ #(const list).indexOf(#(const item)) !== -1 }) {
+      return #<Expression>{ #(list).includes(#(item)) };
+    }
+    return undefined;
+  }
+}
+
+@oxc
+export class Oxc extends PreferIncludes {}

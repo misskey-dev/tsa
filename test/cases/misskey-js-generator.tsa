@@ -1,0 +1,101 @@
+import type { Statement } from "@misskey-dev/tsa-runtime";
+import { Tsa, declare } from "@misskey-dev/tsa-runtime";
+
+export interface Alias {
+  readonly name: string;
+  readonly operationId: string;
+  readonly mediaType: string;
+  readonly kind: "request" | "response";
+}
+
+export interface Endpoint {
+  readonly path: string;
+  readonly request: string;
+  readonly response: string;
+}
+
+export interface RequestMediaType {
+  readonly path: string;
+  readonly mediaType: string;
+}
+
+export abstract class Generator extends Tsa {
+  @declare(#{
+    declare module #<StringLiteral>(typeImportPath) {
+      interface components {
+        schemas: Record<string, unknown>;
+      }
+    }
+  })
+  schemaEntities(typeImportPath: string, schemaNames: readonly string[]): readonly Statement[] {
+    return #<Statement[]>{
+      import { components } from #<StringLiteral>(typeImportPath);
+      #(...schemaNames.map((name) => #<Statement>{
+        export type #<BindingIdentifier>(name) = components["schemas"][#<StringLiteral>(name)];
+      }))
+    };
+  }
+
+  alias(entry: Alias): Statement {
+    return entry.kind === "request"
+      ? #<Statement>{
+          export type #<BindingIdentifier>(entry.name) =
+            operations[#<StringLiteral>(entry.operationId)]["requestBody"]["content"][#<StringLiteral>(entry.mediaType)];
+        }
+      : #<Statement>{
+          export type #<BindingIdentifier>(entry.name) =
+            operations[#<StringLiteral>(entry.operationId)]["responses"]["200"]["content"][#<StringLiteral>(entry.mediaType)];
+        };
+  }
+
+  @declare(#{
+    declare module #<StringLiteral>(typeImportPath) {
+      interface operations {
+        [operationId: string]: unknown;
+      }
+    }
+  })
+  entities(typeImportPath: string, aliases: readonly Alias[]): readonly Statement[] {
+    return #<Statement[]>{
+      /* eslint @typescript-eslint/naming-convention: 0 */
+      import { operations } from #<StringLiteral>(typeImportPath);
+      export type EmptyRequest = Record<string, unknown> | undefined;
+      export type EmptyResponse = Record<string, unknown> | undefined;
+      #(...aliases.map((entry) => this.alias(entry)))
+    };
+  }
+
+  endpoints(
+    entitiesImportPath: string,
+    names: readonly string[],
+    list: readonly Endpoint[],
+    requestMediaTypes: readonly RequestMediaType[],
+  ): readonly Statement[] {
+    const mediaTypes = [...new Set(requestMediaTypes.map((entry) => entry.mediaType))];
+    return #<Statement[]>{
+      import type { #(...names.map((name) => #<ImportSpecifier>{
+        #<IdentifierName>(name)
+      })) } from #<StringLiteral>(entitiesImportPath);
+      export type Endpoints = {
+        #(...list.map((endpoint) => #<TSSignature>{
+          #<StringLiteral>(endpoint.path): {
+            req: #<IdentifierReference>(endpoint.request);
+            res: #<IdentifierReference>(endpoint.response);
+          };
+        }))
+      };
+      /**
+       * NOTE: The content-type for all endpoints not listed here is application/json.
+       */
+      export const endpointReqTypes = {
+        #(...requestMediaTypes.map((entry) => #<ObjectPropertyKind>{
+          #<StringLiteral>(entry.path): #<StringLiteral>(entry.mediaType)
+        })),
+      } as const satisfies {
+        [K in keyof Endpoints]?: | #(...mediaTypes.map((mediaType) => #<TSType>{
+          #<StringLiteral>(mediaType)
+        }));
+      };
+    };
+  }
+}

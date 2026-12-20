@@ -1,0 +1,51 @@
+import type {
+	Expression,
+	ObjectPropertyKind,
+	Statement,
+	TSSignature,
+	TSType,
+} from "@misskey-dev/tsa-runtime";
+import { Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Quotes extends Tsa {
+	call(callee: Expression) {
+		return #<Expression>{ #(callee)() };
+	}
+
+	wrong(t: TSType) {
+		return #<Expression>{ #(t).x };
+	}
+
+	big = #<Expression>{ 0x1fn };
+
+	optional = #<Statement>{
+		declare function f(a?: number, [b]?: [1], { c }?: { c: 1 }): void;
+	};
+
+	spread(xs: readonly Statement[]) {
+		return #<Statement[]>{ #<Statement[]>(...xs) };
+	}
+
+	spreads(xs: readonly Expression[], ps: readonly ObjectPropertyKind[], ss: readonly TSSignature[]) {
+		return #<Statement[]>{
+			"a".replace(#(...xs));
+			const o = { #(...ps) } satisfies { a?: 1 };
+			type T = { a: 1; #(...ss) };
+		};
+	}
+
+	expected(callee: Expression, name: string) {
+		return #<Expression>{
+			#(callee)(
+				// @ts-expect-error
+				#(name),
+			)
+		};
+	}
+
+	ignored(name: string) {
+		return #<Expression>{ f(
+			// @ts-ignore
+			#(name)) };
+	}
+}
