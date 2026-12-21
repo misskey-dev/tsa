@@ -1,4 +1,5 @@
 import type { Construct, Hole, Node, Span } from "./parser.ts";
+import { nodeKinds } from "@misskey-dev/tsa-runtime";
 import type { Site, ValueHole } from "./site.ts";
 
 export const inside = (inner: Span, outer: Span): boolean =>
@@ -63,12 +64,22 @@ export const goal = (construct: Construct): string => {
   return typeName(typeAnnotation) ?? construct.goal;
 };
 
+const names: Readonly<Record<string, readonly (string | null)[]>> = nodeKinds.names;
+
 const holeDepth = (hole: Hole): number => {
   const name = typeName(hole.typeAnnotation);
   if (name === undefined) {
     return 0;
   }
-  return Math.max(0, hole.nodes.indexOf(name));
+  const exact = hole.nodes.indexOf(name);
+  if (exact !== -1) {
+    return exact;
+  }
+  const admitted = names[name] ?? [];
+  return Math.max(
+    0,
+    hole.nodes.findIndex((node) => admitted.includes(node)),
+  );
 };
 
 const listed = new Set(["SpreadCapture", "Rest", "Spread"]);

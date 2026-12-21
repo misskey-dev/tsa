@@ -716,3 +716,24 @@ export abstract class Rules extends Tsa {
   const file = sourceFile("({ a, b: c });", ts.ScriptKind.TS, true);
   expect(shared.references(file)).toEqual(["a", "shorthand:a", "c"]);
 });
+
+it("places a hole typed with a union at the node that the union admits", () => {
+  const references = instantiate(
+    `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  names(root: Node) {
+    const found: Node[] = [];
+    this.walk(root, (node) => {
+      if (node #= #<TSType>{ #<TSTypeName>(const name) }) found.push(name);
+      return undefined;
+    });
+    return found;
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as { readonly names: (node: ts.Node) => readonly ts.Node[] };
+  const file = sourceFile("let a: X; let b: a.Y; let c: Z<W>;", ts.ScriptKind.TS, true);
+  expect(references.names(file).map((name) => name.getText())).toEqual(["X", "a.Y", "W"]);
+});
