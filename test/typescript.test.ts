@@ -653,16 +653,58 @@ it("binds the cooked text and the expressions of a template literal through the 
   expect(templates.quasi(quasi("String.raw`\\xZZ`"))).toBeUndefined();
 });
 
-it("compares a template literal with cooked text and the same expressions through the TypeScript connection", () => {
+it("compares a template literal with cooked text and expressions of the same shapes through the TypeScript connection", () => {
   const template = parsedExpression(`\`a\${x}b\``);
   expect(templates.compare(template, templates.parts(template)!)).toBe(true);
-  expect(templates.compare(parsedExpression(`\`a\${x}b\``), templates.parts(template)!)).toBe(
+  expect(templates.compare(parsedExpression(`\`a\${x}b\``), templates.parts(template)!)).toBe(true);
+  expect(templates.compare(parsedExpression(`\`a\${y}b\``), templates.parts(template)!)).toBe(
     false,
   );
   expect(templates.compare(parsedExpression("`\\x41`"), ["A"])).toBe(true);
   expect(templates.compare(parsedExpression("`B`"), ["A"])).toBe(false);
   expect(templates.compare(parsedExpression(`\`A\${x}\``), ["A"])).toBe(false);
   expect(templates.compare(parsedExpression('"A"'), ["A"])).toBe(false);
+});
+
+it("compares a node with the node that a hole holds by their shapes through the TypeScript connection", () => {
+  const nodes = instantiate(
+    `import { type Expression, type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  argument(node: Node, value: Expression) {
+    return node #= #<Expression>{ f(#(value)) };
+  }
+
+  whole(node: Node, value: Expression) {
+    return node #= #{ #<Expression>(value) };
+  }
+
+  twice(node: Node) {
+    if (node #= #<Expression>{ #(const left) + #(left) }) return true;
+    return false;
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as {
+    readonly argument: (node: ts.Node, value: ts.Node) => boolean;
+    readonly whole: (node: ts.Node, value: ts.Node) => boolean;
+    readonly twice: (node: ts.Node) => boolean;
+  };
+  expect(nodes.argument(parsedExpression("f(a.b + 1)"), parsedExpression("a.b + 1"))).toBe(true);
+  expect(nodes.argument(parsedExpression("f(a.b + 2)"), parsedExpression("a.b + 1"))).toBe(false);
+  expect(nodes.argument(parsedExpression("f(a.c + 1)"), parsedExpression("a.b + 1"))).toBe(false);
+  expect(nodes.argument(parsedExpression("f('a')"), parsedExpression('"a"'))).toBe(true);
+  expect(nodes.whole(parsedExpression("x?.y"), parsedExpression("x?.y"))).toBe(true);
+  expect(nodes.whole(parsedExpression("x?.y"), parsedExpression("x.y"))).toBe(false);
+  expect(
+    nodes.whole(
+      parsedExpression(`f(\`a\${x}b\`)`),
+      templates.template(["a", [parsedExpression("x"), "b"]]),
+    ),
+  ).toBe(true);
+  expect(nodes.twice(parsedExpression("a.b + a.b"))).toBe(true);
+  expect(nodes.twice(parsedExpression("a.b + a.c"))).toBe(false);
 });
 
 it("builds a template literal from cooked text and expressions through the TypeScript connection", () => {

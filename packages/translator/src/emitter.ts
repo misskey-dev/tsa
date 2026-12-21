@@ -665,10 +665,17 @@ const emitter = (site: Site, code: Code) => {
     if (goal !== undefined) {
       shape = terminalShapes.get(goal.name);
     }
-    if (goal === undefined || shape === undefined) {
-      return code.fail(hole, "ValueHoleInPattern", spanText(hole));
+    const equal = runtime("equal", [value, code.value(hole)]);
+    if (goal === undefined) {
+      return [equal];
+    }
+    if (shape === undefined && goal.list) {
+      return code.fail(hole, "TypedHoleMismatch", spanText(hole));
     }
     const checks = typeCheck(value, goal, hole, position.slot);
+    if (shape === undefined) {
+      return [...checks, equal];
+    }
     if (shape === "template") {
       return [...checks, runtime("same", [asTemplate(value), code.value(hole)])];
     }

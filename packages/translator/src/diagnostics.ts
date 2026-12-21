@@ -140,10 +140,6 @@ const errorDiagnostics: Readonly<
     code: 33,
     message: () => "'#(...)' in '@declare(...)' can only stand for a module name.",
   },
-  ValueHoleInPattern: {
-    code: 35,
-    message: (argument) => `'${argument}' cannot be compared with a value here.`,
-  },
 };
 
 export const errorDiagnostic = (

@@ -70,6 +70,12 @@ it("counts offsets in UTF-16 code units", async () => {
   ]);
 });
 
+it("finds a node whose two parts have the same shape through a capture and a hole holding it", async () => {
+  expect(await found("#(const a) + #(a)", undefined, "x.y + x.y;\nx.y + x.z;\n")).toEqual([
+    { end: 9, replacement: undefined, start: 0, text: "x.y + x.y" },
+  ]);
+});
+
 it("reports a field that no node type reads", () => {
   expect(searchCode("a }").failures).toEqual([
     { argument: "a }", end: 3, field: "pattern", kind: "Unreadable", start: 0 },
@@ -80,8 +86,14 @@ it("reports a field that no node type reads", () => {
 });
 
 it("reports a failure of a field once", () => {
-  expect(searchCode("#(const a) + #(a)").failures).toEqual([
-    { argument: "#(a)", end: 17, field: "pattern", kind: "ValueHoleInPattern", start: 13 },
+  expect(searchCode("#(const a) + #<Expression[]>(a)").failures).toEqual([
+    {
+      argument: "#<Expression[]>(a)",
+      end: 31,
+      field: "pattern",
+      kind: "TypedHoleMismatch",
+      start: 13,
+    },
   ]);
 });
 

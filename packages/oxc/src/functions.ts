@@ -1,5 +1,5 @@
 export * from "./generated/operations.ts";
-export { type Parts, type Visit, terminal } from "@misskey-dev/tsa-runtime";
+export { type Parts, type Visit, equal, terminal } from "@misskey-dev/tsa-runtime";
 export { cooked, parts, same, template } from "./template.ts";
 export { InvalidReplacement, walk } from "./walk.ts";
 export { placed, standsAs } from "./position.ts";

@@ -160,7 +160,7 @@ it("reports patterns the translator refuses", () => {
   const source = `import { Tsa } from "@misskey-dev/tsa-runtime";
 class Rule extends Tsa {
   check(node: unknown) {
-    if (node #= #<Expression>{ f(#(node)) }) {}
+    if (node #= #<Expression>{ f(#<Expression[]>(node)) }) {}
   }
 }
 `;
@@ -171,7 +171,7 @@ class Rule extends Tsa {
       source.slice(failure.start, failure.end),
       failure.argument,
     ]),
-  ).toEqual([["ValueHoleInPattern", "#(node)", "#(node)"]]);
+  ).toEqual([["TypedHoleMismatch", "#<Expression[]>(node)", "#<Expression[]>(node)"]]);
 });
 
 it("removes declares and the imports only they use from the code to check and to run", () => {

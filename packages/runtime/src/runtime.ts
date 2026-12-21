@@ -1,5 +1,5 @@
 export { decorators } from "./decorators.ts";
-export { equal } from "./equal.ts";
+export { type View, type Views, equal, equality } from "./equal.ts";
 export { Defect, describe } from "./error.ts";
 export { type Parts, type Runtime, Tsa, type Visit, implement, runtime } from "./functions.ts";
 export type {

@@ -28,7 +28,6 @@ const code = {
   UnknownGoal: 6,
   UnsupportedGoal: 24,
   ValueHoleInDeclare: 33,
-  ValueHoleInPattern: 35,
 };
 
 const inMethod = (body: string): string =>
@@ -219,10 +218,6 @@ const tsaErrors: readonly (readonly [string, readonly Reported[]])[] = [
   [
     inMethod("if (x #= #<Expression>{ f(#(const y)) } && z #= #<Expression>{ g(#(const y)) }) {}"),
     [[code.DuplicateCapture, "Cannot redeclare block-scoped variable 'y'."]],
-  ],
-  [
-    inMethod("if (n #= #<Expression>{ f(#(x)) }) {}"),
-    [[code.ValueHoleInPattern, "'#(x)' cannot be compared with a value here."]],
   ],
   [
     inMethod("const n = #<Node>{ a };"),

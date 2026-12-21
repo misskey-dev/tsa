@@ -1,4 +1,4 @@
-import { Defect, type Parts, type Types } from "@misskey-dev/tsa-runtime";
+import { Defect, type Parts, type Types, equal } from "@misskey-dev/tsa-runtime";
 import type { TemplateElement, TemplateLiteral } from "./generated/types.ts";
 
 const escaped = /\\|`|\$\{|\r/g;
@@ -33,7 +33,8 @@ export const same = (literal: TemplateLiteral, [head, ...spans]: Parts<Types>): 
   literal.quasis[0]?.value.cooked === head &&
   spans.every(
     ([expression, tail], index) =>
-      literal.expressions[index] === expression && literal.quasis[index + 1]?.value.cooked === tail,
+      equal(literal.expressions[index], expression) &&
+      literal.quasis[index + 1]?.value.cooked === tail,
   );
 
 export const template = ([head, ...spans]: Parts<Types>): TemplateLiteral => {

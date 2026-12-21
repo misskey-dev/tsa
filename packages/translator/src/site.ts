@@ -27,8 +27,7 @@ export type SiteFailureKind =
   | "SlotMismatch"
   | "SpreadOutsideList"
   | "TypedHoleMismatch"
-  | "UnknownGoal"
-  | "ValueHoleInPattern";
+  | "UnknownGoal";
 
 export interface Code {
   readonly runtime: () => estree.Expression;

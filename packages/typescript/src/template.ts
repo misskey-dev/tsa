@@ -8,6 +8,7 @@ import {
   templateLiteralQuasis,
 } from "./literals.ts";
 import type { TypeScript } from "./types.ts";
+import { equal } from "./equal.ts";
 import type ts from "typescript";
 
 type Literal = TypeScript["TemplateLiteral"];
@@ -44,7 +45,7 @@ export const same = (literal: Literal, [head, ...spans]: Parts<TypeScript>): boo
     templateElementValue(quasis[0] as ts.TemplateLiteralToken).cooked === head &&
     spans.every(
       ([expression, tail], index) =>
-        expressions[index] === expression &&
+        equal(expressions[index], expression) &&
         templateElementValue(quasis[index + 1] as ts.TemplateLiteralToken).cooked === tail,
     )
   );

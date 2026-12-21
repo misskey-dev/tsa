@@ -343,7 +343,7 @@ export abstract class Rules extends Tsa {
   expect(templates.quasi!(quasi("String.raw`\\xZZ`"))).toBeUndefined();
 });
 
-it("compares a template literal with cooked text and the same expressions", () => {
+it("compares a template literal with cooked text and expressions of the same shapes", () => {
   const templates =
     rules(`import { type Expression, type Node, Tsa } from "@misskey-dev/tsa-runtime";
 export abstract class Rules extends Tsa {
@@ -359,11 +359,39 @@ export abstract class Rules extends Tsa {
 `);
   const template = expression(`\`a\${x}b\``);
   expect(templates.compare!(template, templates.parts!(template))).toBe(true);
-  expect(templates.compare!(expression(`\`a\${x}b\``), templates.parts!(template))).toBe(false);
+  expect(templates.compare!(expression(`\`a\${x}b\``), templates.parts!(template))).toBe(true);
+  expect(templates.compare!(expression(`\`a\${y}b\``), templates.parts!(template))).toBe(false);
   expect(templates.compare!(expression("`\\x41`"), ["A"])).toBe(true);
   expect(templates.compare!(expression("`B`"), ["A"])).toBe(false);
   expect(templates.compare!(expression(`\`A\${x}\``), ["A"])).toBe(false);
   expect(templates.compare!(expression('"A"'), ["A"])).toBe(false);
+});
+
+it("compares a node with the node that a hole holds by their shapes", () => {
+  const nodes = rules(`import { type Expression, type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  argument(node: Node, value: Expression) {
+    return node #= #<Expression>{ f(#(value)) };
+  }
+
+  whole(node: Node, value: Expression) {
+    return node #= #{ #<Expression>(value) };
+  }
+
+  twice(node: Node) {
+    if (node #= #<Expression>{ #(const left) + #(left) }) return true;
+    return false;
+  }
+}
+`);
+  expect(nodes.argument!(expression("f(a.b + 1)"), expression("a.b + 1"))).toBe(true);
+  expect(nodes.argument!(expression("f(a.b + 2)"), expression("a.b + 1"))).toBe(false);
+  expect(nodes.argument!(expression("f(a.c + 1)"), expression("a.b + 1"))).toBe(false);
+  expect(nodes.argument!(expression("f('a')"), expression('"a"'))).toBe(true);
+  expect(nodes.whole!(expression("x?.y"), expression("x?.y"))).toBe(true);
+  expect(nodes.whole!(expression("x?.y"), expression("x.y"))).toBe(false);
+  expect(nodes.twice!(expression("a.b + a.b"))).toBe(true);
+  expect(nodes.twice!(expression("a.b + a.c"))).toBe(false);
 });
 
 it("binds the string value of each element a list hole of a name or string literal matches", () => {

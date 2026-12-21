@@ -255,7 +255,6 @@ export class Wrong extends Tsa {
     if (node #= #<Expression>{ f(#<Expression[]>(const all)) }) {}
     if (node #= #<Expression>{ f(#<string>(const text)) }) {}
     if (node #= #<Expression>{ f(#<Nothing>(const none)) }) {}
-    if (node #= #<Expression>{ f(#(node)) }) {}
     if (node #= #<Expression>{ f(#(...node)) }) {}
     if (node #= #<Expression>{ f(#(...const xs), #(const x)) }) {}
     if (node #= #<Expression>{ #(...const xs).y }) {}
@@ -279,7 +278,6 @@ export class Wrong extends Tsa {
     ["TypedHoleMismatch", "#<Expression[]>(const all)", "#<Expression[]>(const all)"],
     ["HoleTypeForm", "string", "string"],
     ["UnknownGoal", "Nothing", "Nothing"],
-    ["ValueHoleInPattern", "#(node)", "#(node)"],
     ["RestPosition", "#(...const xs)", "#(...const xs)"],
     ["SpreadOutsideList", "#(...const xs)", "#(...const xs)"],
   ]);

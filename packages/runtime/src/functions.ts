@@ -21,6 +21,7 @@ export interface Runtime<L extends Library = Abstract> extends Operations<L> {
   readonly template: (parts: Parts<L>) => L["TemplateLiteral"];
   readonly placed: (subject: unknown, kinds: readonly string[]) => boolean;
   readonly standsAs: (subject: unknown, goal: string) => boolean;
+  readonly equal: (left: unknown, right: unknown) => boolean;
   readonly terminal: <K extends TerminalKind>(kind: K, value: unknown) => TerminalValues[K];
   readonly enclosed: <T>(node: T) => T | undefined;
   readonly enclosure: {
