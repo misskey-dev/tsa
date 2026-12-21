@@ -76,8 +76,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         should_record_module_record: bool,
     ) -> Statement<'a> {
         let token_after_import = self.cur_token();
+        let source_after_import = self.tsa_at_atom()
+            && !matches!(self.lexer.peek_token().kind(), Kind::From | Kind::Comma | Kind::Eq);
         let mut identifier_after_import: Option<BindingIdentifier<'_>> =
-            if self.cur_kind().is_binding_identifier() {
+            if self.cur_kind().is_binding_identifier() && !source_after_import {
                 // `import something ...`
                 Some(self.parse_known_binding_identifier())
             } else {
@@ -116,7 +118,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 // `import type something ...`
                 let token = self.cur_token();
                 let identifier_after_type = self.parse_known_binding_identifier();
-                if token.kind() == Kind::From && self.at(Kind::Str) {
+                if token.kind() == Kind::From && self.tsa_at_string() {
                     // `import type from 'source'`
                     if token.escaped() {
                         self.error(diagnostics::escaped_keyword(token.span()));
@@ -183,7 +185,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                         identifier_after_import = Some(identifier_after_source);
                         phase = Some(ImportPhase::Source);
                         has_default_specifier = true;
-                    } else if self.at(Kind::Str) {
+                    } else if self.tsa_at_string() {
                         // `import source from 'source'`
                         if token.escaped() {
                             self.error(diagnostics::escaped_keyword(token.span()));
@@ -221,7 +223,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.error(diagnostics::escaped_keyword(token_after_import.span()));
         }
 
-        let specifiers = if self.at(Kind::Str) {
+        let specifiers = if self.at(Kind::Str) || source_after_import {
             if has_default_specifier && !should_parse_specifiers {
                 match identifier_after_import {
                     Some(identifier_after_import) => {

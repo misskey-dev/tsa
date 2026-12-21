@@ -6,6 +6,7 @@ mod emit;
 mod goals;
 mod host;
 mod hosted;
+mod infer;
 mod json;
 mod lower;
 mod names;
@@ -165,6 +166,7 @@ pub unsafe extern "C" fn parse_arena(
             ..ParseOptions::default()
         })
         .parse();
+    infer::infer(allocator, &mut parsed);
     let table = Utf8ToUtf16::new(source);
     let diagnostics = diagnostics(parsed.diagnostics.errors(), &mut Offsets(table.converter()));
     table.convert_program_and_comments(&mut parsed.program);

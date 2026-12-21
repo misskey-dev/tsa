@@ -11,7 +11,7 @@ use oxc_ast::{
 use oxc_ast_visit::VisitMut;
 use oxc_codegen::Codegen;
 use oxc_estree::{CompactSerializer, ESTree};
-use oxc_parser::{Parser, ParserReturn, tsa::TsaOutput};
+use oxc_parser::{ParserReturn, tsa::TsaOutput};
 use oxc_semantic::{SemanticBuilder, SymbolFlags};
 use oxc_span::{SPAN, Span};
 use oxc_str::Ident;
@@ -314,7 +314,7 @@ fn emitted(source: &str, responses_json: &str) -> Option<Emitted> {
         diagnostics,
         fatal_error,
         ..
-    } = Parser::new(&allocator, source, SOURCE_TYPE).parse();
+    } = crate::infer::parse(&allocator, source, SOURCE_TYPE);
     if diagnostics.has_errors() || fatal_error {
         let labels: Vec<Span> = diagnostics.errors().flat_map(label_spans).collect();
         return Some(unparsable(source, &labels, &tsa));

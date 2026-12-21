@@ -121,7 +121,8 @@ impl<'s, 'a> Shadow<'s, '_, 'a> {
         self.segments
             .text(Span::new(reached, quote.body.end), depth);
         let construct = self.tsa.constructs.get(quote.construct)?;
-        hosted(self.b, &construct.body, construct.list, names)
+        let inferred = construct.inferred.as_ref()?;
+        hosted(self.b, &inferred.body, inferred.list, names)
     }
 }
 
@@ -320,7 +321,8 @@ pub(super) fn written<'s, 'a>(
     let hostable = |quote: &Quote<'_>| {
         tsa.constructs
             .get(quote.construct)
-            .is_some_and(|construct| hostable(construct.body.goal()))
+            .and_then(|construct| construct.inferred.as_ref())
+            .is_some_and(|inferred| hostable(inferred.body.goal()))
     };
     if subject.is_some_and(|subject| !hostable(subject)) {
         return None;

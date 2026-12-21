@@ -64,7 +64,6 @@ class Conversion {
   readonly #constructs: ReadonlyMap<string, Construct>;
   readonly #holes: ReadonlyMap<number, Hole>;
   readonly #holeSpans: ReadonlySet<string>;
-  readonly #unknownGoals: ReadonlySet<number>;
 
   constructor(text: string, parsed: Parsed) {
     this.#text = text;
@@ -73,9 +72,6 @@ class Conversion {
     );
     this.#holes = new Map(parsed.holes.map((hole) => [hole.start, hole]));
     this.#holeSpans = new Set(parsed.holes.map((hole) => `${hole.start}:${hole.end}`));
-    this.#unknownGoals = new Set(
-      parsed.errors.filter((error) => error.kind === "UnknownGoal").map((error) => error.start),
-    );
   }
 
   convert(value: unknown): unknown {
@@ -170,13 +166,7 @@ class Conversion {
   }
 
   #goal(construct: Construct): string {
-    if (
-      construct.typeAnnotation !== null &&
-      this.#unknownGoals.has(construct.typeAnnotation.start)
-    ) {
-      return "";
-    }
-    return construct.goal;
+    return construct.goal ?? "";
   }
 
   #body(construct: Construct, goal: string, opening: number): unknown {

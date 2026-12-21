@@ -859,6 +859,24 @@ export abstract class Rules extends Tsa {
   expect(read.property!(expression("a.b"))).toBe("b");
 });
 
+it("matches a hole alone against the whole node of a goal whose code begins with a keyword", () => {
+  const read = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  handled(node: Node) {
+    if (node #= #<Statement>{ #<TryStatement>(const statement) } && statement.handler #= #<CatchClause>{ #(const clause) }) return clause.body;
+    return undefined;
+  }
+}
+`);
+  const [bound, unbound, finalized] = statements(
+    "try { a; } catch (e) { b; } try { a; } catch { c; } try { a; } finally { d; }",
+  );
+  const [caught, ignored] = statements("{ b; } { c; }");
+  expect(shape(read.handled!(bound))).toEqual(shape(caught));
+  expect(shape(read.handled!(unbound))).toEqual(shape(ignored));
+  expect(read.handled!(finalized)).toBeUndefined();
+});
+
 it("binds the node to an untyped hole that is the whole pattern of a name or a string literal", () => {
   const read = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
 export abstract class Rules extends Tsa {
@@ -882,4 +900,25 @@ export abstract class Rules extends Tsa {
   expect(read.annotation!(destructured)).toBeUndefined();
   expect(read.text!(expression(`"x"`))).toBe("x");
   expect(read.text!(expression("1"))).toBeUndefined();
+});
+
+it("infers the node type of a quote from the type of the hole that is all its code", () => {
+  const read = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  handled(node: Node) {
+    if (node #= #{ #<TryStatement>(const statement) } && statement.handler #= #{ #<CatchClause>(const clause) }) return clause.body;
+    return undefined;
+  }
+
+  named(name: string) {
+    return #{ #<IdentifierName>(name) };
+  }
+}
+`);
+  const [bound, finalized] = statements("try { a; } catch (e) { b; } try { a; } finally { d; }");
+  const [caught] = statements("{ b; }");
+  expect(shape(read.handled!(bound))).toEqual(shape(caught));
+  expect(read.handled!(finalized)).toBeUndefined();
+  expect(read.handled!(caught)).toBeUndefined();
+  expect(read.named!("a")).toMatchObject({ name: "a", type: "Identifier" });
 });

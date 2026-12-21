@@ -599,6 +599,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 Expression::JSXElement(element) => JSXAttributeValue::Element(element),
                 _ => self.unexpected(),
             },
+            _ if self.tsa_at_atom() => {
+                let str_lit = self.tsa_string_literal();
+                JSXAttributeValue::StringLiteral(self.alloc(str_lit))
+            }
             _ => self.unexpected(),
         }
     }

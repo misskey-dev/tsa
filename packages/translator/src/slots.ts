@@ -1,5 +1,5 @@
 import type { Construct, Hole, Node, Span } from "./parser.ts";
-import { nodeKinds } from "@misskey-dev/tsa-runtime";
+import { Defect, nodeKinds } from "@misskey-dev/tsa-runtime";
 import type { Site, ValueHole } from "./site.ts";
 
 export const inside = (inner: Span, outer: Span): boolean =>
@@ -54,14 +54,10 @@ const typeName = (annotation: Node | null): string | undefined => {
 };
 
 export const goal = (construct: Construct): string => {
-  const { typeAnnotation } = construct;
-  if (typeAnnotation === null) {
-    return construct.goal;
+  if (construct.nodeType === null) {
+    throw new Defect();
   }
-  if (typeAnnotation.type === "TSArrayType" && isNode(typeAnnotation.elementType)) {
-    return typeName(typeAnnotation.elementType) ?? construct.goal;
-  }
-  return typeName(typeAnnotation) ?? construct.goal;
+  return construct.nodeType;
 };
 
 const names: Readonly<Record<string, readonly (string | null)[]>> = nodeKinds.names;

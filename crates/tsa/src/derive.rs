@@ -318,7 +318,9 @@ pub(crate) fn analyze_program(source: &str, program: &Program<'_>, tsa: &TsaOutp
         let Some(construct) = tsa.constructs.iter().position(|construct| {
             construct.span == applied.argument
                 && construct.subject.is_none()
-                && matches!(construct.body, TsaBody::Statement(_) | TsaBody::Program(_))
+                && construct.inferred.as_ref().is_some_and(|inferred| {
+                    matches!(inferred.body, TsaBody::Statement(_) | TsaBody::Program(_))
+                })
         }) else {
             continue;
         };
@@ -418,7 +420,7 @@ mod tests {
         let allocator = Allocator::default();
         analysis(
             source,
-            &Parser::new(&allocator, source, SOURCE_TYPE).parse(),
+            &crate::infer::parse(&allocator, source, SOURCE_TYPE),
         )
     }
 

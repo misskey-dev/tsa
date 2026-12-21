@@ -519,7 +519,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             }
             Kind::Minus => {
                 let minus_start = self.cur_start();
-                if self.eat_if_next(|next| next.kind().is_number()) {
+                let next = self.lexer.peek_token();
+                if next.kind().is_number() || self.tsa_is_atom(next) {
+                    self.bump_any();
                     self.parse_literal_type_negative(minus_start)
                 } else {
                     self.parse_type_reference()
@@ -645,7 +647,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             | Kind::Await
             | Kind::Yield
             | Kind::Function => true,
-            Kind::Minus => self.lexer.peek_token().kind().is_number(),
+            Kind::Minus => {
+                let next = self.lexer.peek_token();
+                next.kind().is_number() || self.tsa_is_atom(next)
+            }
             Kind::LParen => self.lookahead(Self::is_start_of_parenthesized_or_function_type),
             kind => kind.is_identifier(),
         }
@@ -1473,7 +1478,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     fn parse_literal_type_negative(&mut self, start: u32) -> TSType<'a> {
-        let literal_expr = self.parse_literal_expression();
+        let literal_expr = if self.tsa_at_atom() {
+            Expression::NumericLiteral(self.tsa_numeric_literal())
+        } else {
+            self.parse_literal_expression()
+        };
         let span = self.end_span(start);
         let literal =
             TSLiteral::new_unary_expression(span, UnaryOperator::UnaryNegation, literal_expr, self);

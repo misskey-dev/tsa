@@ -24,7 +24,7 @@ use oxc_span::{SourceType, Span};
 use crate::{
     SOURCE_TYPE,
     derive::{Planned, planned, prefix},
-    goals::{convert_body, serialize_body},
+    goals::{serialize_body, visit_body_mut},
     host::{hole_nodes, misplaced_quotes},
     json::Json,
     shadow,
@@ -65,7 +65,9 @@ impl Offsets<'_> {
             if let Some(type_annotation) = &mut construct.type_annotation {
                 converter.visit_ts_type(type_annotation);
             }
-            convert_body(converter, &mut construct.body);
+            if let Some(inferred) = &mut construct.inferred {
+                visit_body_mut(converter, &mut inferred.body);
+            }
         }
         for hole in &mut tsa.holes {
             converter.convert_span(&mut hole.span);
@@ -152,12 +154,20 @@ impl ESTree for FailureNode {
 
 pub(crate) fn parse_output(source: &str) -> String {
     let allocator = Allocator::default();
-    serialized(source, Parser::new(&allocator, source, SOURCE_TYPE).parse(), false)
+    serialized(
+        source,
+        crate::infer::parse(&allocator, source, SOURCE_TYPE),
+        false,
+    )
 }
 
 pub(crate) fn analyze_output(source: &str) -> String {
     let allocator = Allocator::default();
-    serialized(source, Parser::new(&allocator, source, SOURCE_TYPE).parse(), true)
+    serialized(
+        source,
+        crate::infer::parse(&allocator, source, SOURCE_TYPE),
+        true,
+    )
 }
 
 pub(crate) fn readings_output(request: &str) -> Option<String> {
@@ -207,6 +217,7 @@ fn readings<'a>(
                 ..ParseOptions::default()
             })
             .parse();
+        crate::infer::infer(allocator, &mut parsed);
         if parsed.fatal_error
             || parsed.diagnostics.errors().next().is_some()
             || !parsed.tsa.errors.is_empty()
@@ -411,9 +422,20 @@ impl ESTree for ConstructNode<'_, '_> {
         state.serialize_field("string", &construct.string);
         state.serialize_field("subject", &construct.subject);
         state.serialize_field("typeAnnotation", &construct.type_annotation);
-        state.serialize_field("goal", &JsonSafeString(construct.body.goal().name()));
-        state.serialize_field("list", &construct.list);
-        serialize_body(&mut state, &construct.body);
+        let inferred = construct.inferred.as_ref();
+        state.serialize_field(
+            "goal",
+            &inferred.map(|inferred| JsonSafeString(inferred.body.goal().name())),
+        );
+        state.serialize_field(
+            "nodeType",
+            &inferred.map(|inferred| JsonSafeString(inferred.name.as_str())),
+        );
+        state.serialize_field("list", &inferred.is_some_and(|inferred| inferred.list));
+        match inferred {
+            Some(inferred) => serialize_body(&mut state, &inferred.body),
+            None => state.serialize_field("body", &(&[] as &[bool])),
+        }
         state.end();
     }
 }

@@ -2214,9 +2214,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         self.bump_any(); // bump @
         let expr_start = self.cur_start();
         let is_parenthesized = self.at(Kind::LParen);
-        let expr = self.tsa_untyped(|p| {
-            p.context_add(Context::Decorator, Self::parse_lhs_expression_or_higher)
-        });
+        let expr = self.context_add(Context::Decorator, Self::parse_lhs_expression_or_higher);
         // TypeScript's parser accepts any `LeftHandSideExpression` here and only its type checker
         // reports TS1497, which `experimentalDecorators` code such as
         // `@http.controller('hooks').middleware(M)` relies on. The parser cannot tell the two

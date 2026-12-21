@@ -1,9 +1,10 @@
 use std::{cell::RefCell, mem, rc::Rc};
 
-use oxc_allocator::{Allocator, ArenaBox, ArenaVec, GetAllocator};
+use oxc_allocator::{Allocator, ArenaBox, ArenaVec, Dummy, GetAllocator};
 use oxc_ast::{ast::*, builder::AstBuilder};
 use oxc_data_structures::brands::{BrandOrigin, BrandScope};
-use oxc_span::{ContentEq, GetSpan, SourceType, Span};
+use oxc_diagnostics::OxcDiagnostic;
+use oxc_span::{ContentEq, GetSpan, GetSpanMut, SourceType, Span};
 use oxc_str::{Ident, JSStr, Str};
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -55,6 +56,26 @@ impl TsaElements for ArenaBox<'_, FormalParameters<'_>> {
     }
 }
 
+trait TsaPlaceholder<'a> {
+    fn tsa_placeholder(span: Span, allocator: &'a Allocator) -> Self;
+}
+
+impl<'a, T: Dummy<'a> + GetSpanMut> TsaPlaceholder<'a> for ArenaVec<'a, T> {
+    fn tsa_placeholder(span: Span, allocator: &'a Allocator) -> Self {
+        let mut element = T::dummy(allocator);
+        *element.span_mut() = span;
+        ArenaVec::from_value_in(element, &allocator)
+    }
+}
+
+impl<'a, T: Dummy<'a> + GetSpanMut> TsaPlaceholder<'a> for ArenaBox<'a, T> {
+    fn tsa_placeholder(span: Span, allocator: &'a Allocator) -> Self {
+        let mut element = T::dummy(allocator);
+        *element.span_mut() = span;
+        ArenaBox::new_in(element, &allocator)
+    }
+}
+
 macro_rules! tsa_goals {
     (@jsx jsx) => {
         true
@@ -91,6 +112,14 @@ macro_rules! tsa_goals {
             pub fn name(self) -> &'static str {
                 match self {
                     $(Self::$goal => stringify!($goal),)*
+                }
+            }
+        }
+
+        impl<'a> TsaBody<'a> {
+            pub fn placeholder(goal: TsaGoal, span: Span, allocator: &'a Allocator) -> Self {
+                match goal {
+                    $(TsaGoal::$goal => Self::$goal(TsaPlaceholder::tsa_placeholder(span, allocator)),)*
                 }
             }
         }
@@ -346,6 +375,18 @@ pub struct TsaOpening<'a> {
     pub self_closing: bool,
 }
 
+impl<'a> Dummy<'a> for TsaOpening<'a> {
+    fn dummy(allocator: &'a Allocator) -> Self {
+        Self { element: Dummy::dummy(allocator), self_closing: false }
+    }
+}
+
+impl GetSpanMut for TsaOpening<'_> {
+    fn span_mut(&mut self) -> &mut Span {
+        self.element.span_mut()
+    }
+}
+
 impl ContentEq for TsaOpening<'_> {
     fn content_eq(&self, other: &Self) -> bool {
         self.element.content_eq(&other.element) && self.self_closing == other.self_closing
@@ -375,6 +416,7 @@ tsa_errors!(
     QuoteOutsideExpression,
     AtomInType,
     UnknownGoal,
+    UninferredGoal,
     ElementCount,
     PatternHoleInQuote,
     QuoteHoleInPattern,
@@ -389,15 +431,52 @@ pub struct TsaError<'a> {
     pub name: Option<(Span, Ident<'a>)>,
 }
 
+pub struct TsaAttempt<'a> {
+    pub output: TsaOutput<'a>,
+    errors: Vec<diagnostics::ParserDiagnostic<'a>>,
+}
+
+impl TsaAttempt<'_> {
+    pub fn diagnostics(&mut self) -> impl Iterator<Item = OxcDiagnostic> + '_ {
+        self.errors.drain(..).map(diagnostics::ParserDiagnostic::into_diagnostic)
+    }
+}
+
+pub struct TsaReading<'a> {
+    pub list: bool,
+    pub body: TsaBody<'a>,
+    pub attempt: TsaAttempt<'a>,
+}
+
+pub struct TsaFailure<'a> {
+    pub goal: TsaGoal,
+    pub list: bool,
+    pub attempt: TsaAttempt<'a>,
+}
+
+pub struct TsaInferred<'a> {
+    pub name: Ident<'a>,
+    pub list: bool,
+    pub body: TsaBody<'a>,
+}
+
 pub struct TsaConstruct<'a> {
     pub span: Span,
     pub atom: Span,
     pub string: bool,
     pub subject: Option<Expression<'a>>,
     pub type_annotation: Option<TSType<'a>>,
-    pub list: bool,
-    pub body: TsaBody<'a>,
+    pub lone: Option<TsaAttempt<'a>>,
+    pub readings: Vec<TsaReading<'a>>,
+    pub failures: Vec<TsaFailure<'a>>,
+    pub inferred: Option<TsaInferred<'a>>,
     pub inner: Span,
+}
+
+impl TsaConstruct<'_> {
+    pub fn unread(&self) -> bool {
+        self.readings.is_empty() && self.inferred.is_none()
+    }
 }
 
 impl ContentEq for TsaConstruct<'_> {
@@ -405,8 +484,15 @@ impl ContentEq for TsaConstruct<'_> {
         self.string == other.string
             && self.subject.content_eq(&other.subject)
             && self.type_annotation.content_eq(&other.type_annotation)
-            && self.list == other.list
-            && self.body.content_eq(&other.body)
+            && match (&self.inferred, &other.inferred) {
+                (Some(this), Some(that)) => {
+                    this.name == that.name
+                        && this.list == that.list
+                        && this.body.content_eq(&that.body)
+                }
+                (None, None) => true,
+                _ => false,
+            }
     }
 }
 
@@ -505,7 +591,7 @@ pub(crate) struct TsaState<'a> {
 
 #[derive(Default)]
 struct TsaMeasured {
-    extents: FxHashMap<u32, (u32, Kind)>,
+    extents: FxHashMap<u32, u32>,
     goals: FxHashMap<u32, Option<TsaGoal>>,
 }
 
@@ -516,9 +602,9 @@ pub(crate) struct TsaExtents {
 }
 
 impl TsaExtents {
-    pub(crate) fn get(&self, start: u32) -> Option<(u32, Kind)> {
-        let (end, kind) = *self.measured.borrow().extents.get(&(self.base + start))?;
-        Some((end - self.base, kind))
+    pub(crate) fn get(&self, start: u32) -> Option<u32> {
+        let end = *self.measured.borrow().extents.get(&(self.base + start))?;
+        Some(end - self.base)
     }
 
     pub(crate) fn measure(
@@ -527,16 +613,13 @@ impl TsaExtents {
         source_text: &str,
         source_type: SourceType,
         start: u32,
-        untyped_statements: bool,
-    ) -> (u32, Kind) {
-        if let Some(extent) = self.get(start) {
-            return extent;
+    ) -> u32 {
+        if let Some(end) = self.get(start) {
+            return end;
         }
-        let (end, kind) =
-            atom_end(allocator, source_text, source_type, start, self, untyped_statements)
-                .unwrap_or((start + 1, Kind::Ident));
-        self.measured.borrow_mut().extents.insert(self.base + start, (self.base + end, kind));
-        (end, kind)
+        let end = atom_end(allocator, source_text, source_type, start, self).unwrap_or(start + 1);
+        self.measured.borrow_mut().extents.insert(self.base + start, self.base + end);
+        end
     }
 
     fn goal(&self, opening: u32) -> Option<Option<TsaGoal>> {
@@ -555,8 +638,9 @@ impl TsaExtents {
 enum TsaAtom<'a> {
     Construct {
         type_annotation: Option<TSType<'a>>,
-        list: bool,
-        body: TsaBody<'a>,
+        lone: Option<TsaAttempt<'a>>,
+        readings: Vec<TsaReading<'a>>,
+        failures: Vec<TsaFailure<'a>>,
         inner: Span,
     },
     Hole {
@@ -564,20 +648,6 @@ enum TsaAtom<'a> {
         label: Option<IdentifierReference<'a>>,
         content: TsaHoleContent<'a>,
     },
-}
-
-impl TsaAtom<'_> {
-    fn token_kind(&self) -> Kind {
-        match self {
-            Self::Hole { type_annotation: Some(type_annotation), .. }
-                if reference_name(element_type(type_annotation).0)
-                    .is_some_and(|name| name.name == "StringLiteral") =>
-            {
-                Kind::Str
-            }
-            _ => Kind::Ident,
-        }
-    }
 }
 
 const BODY_CONTEXT: Context = Context::In
@@ -588,7 +658,7 @@ const BODY_CONTEXT: Context = Context::In
 
 const MEASURE_CONTEXT: Context = Context::In.union(Context::Yield).union(Context::Await);
 
-pub(crate) const PLACEHOLDER: &str = "#";
+pub const PLACEHOLDER: &str = "#";
 
 fn atom_end<'a>(
     allocator: &'a Allocator,
@@ -596,40 +666,18 @@ fn atom_end<'a>(
     source_type: SourceType,
     start: u32,
     extents: &TsaExtents,
-    untyped_statements: bool,
-) -> Option<(u32, Kind)> {
+) -> Option<u32> {
     let inner = start + 1;
     let section = source_text.get(inner as usize..)?;
     let source = ValidSource::from_str(section, source_type, allocator).ok()?;
-    let (end, kind) = BrandOrigin::scope_within(|brand_origin, _: BrandScope<'_, 'a>| {
+    let end = BrandOrigin::scope_within(|brand_origin, _: BrandScope<'_, 'a>| {
         let mut parser =
             ParserImpl::new(source, ParseOptions::default(), NoTokensParserConfig, brand_origin);
         parser.lexer.tsa.extents = extents.within(inner);
-        parser.lexer.tsa.untyped_statements = untyped_statements;
         parser.state.tsa.measuring = true;
         parser.tsa_measure()
     })?;
-    Some((end + inner, kind))
-}
-
-fn reference_name<'b, 'a>(type_annotation: &'b TSType<'a>) -> Option<&'b IdentifierReference<'a>> {
-    let TSType::TSTypeReference(reference) = type_annotation else {
-        return None;
-    };
-    if reference.type_arguments.is_some() {
-        return None;
-    }
-    let TSTypeName::IdentifierReference(name) = &reference.type_name else {
-        return None;
-    };
-    Some(name)
-}
-
-fn element_type<'b, 'a>(type_annotation: &'b TSType<'a>) -> (&'b TSType<'a>, bool) {
-    match type_annotation {
-        TSType::TSArrayType(array) => (&array.element_type, true),
-        _ => (type_annotation, false),
-    }
+    Some(end + inner)
 }
 
 impl<'a, C: Config> ParserImpl<'a, C> {
@@ -705,6 +753,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         tsa.consumed.truncate(checkpoint.consumed);
     }
 
+    pub(crate) fn tsa_unread(&self) -> bool {
+        self.state.tsa.output.constructs.last().is_some_and(TsaConstruct::unread)
+    }
+
     fn tsa_error(&mut self, kind: TsaErrorKind, span: Span) {
         self.state.tsa.output.errors.push(TsaError { kind, span, name: None });
     }
@@ -716,21 +768,16 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let atoms = mem::take(&mut self.lexer.tsa.atoms);
         for start in atoms {
             if !consumed.contains(&start) {
-                let end = self.lexer.tsa.extents.get(start).map_or(start + 1, |(end, _)| end);
-                output.errors.push(TsaError {
-                    kind: TsaErrorKind::AtomNotParsed,
-                    span: Span::new(start, end),
-                    name: None,
-                });
+                output.errors.push(self.tsa_unparsed(start));
             }
         }
         output
     }
 
-    fn tsa_measure(&mut self) -> Option<(u32, Kind)> {
+    fn tsa_measure(&mut self) -> Option<u32> {
         self.token = self.lexer.first_token_without_hashbang();
-        let atom = self.tsa_atom_inner(TsaQuote::Quote, MEASURE_CONTEXT)?;
-        (!self.has_fatal_error()).then(|| (self.cur_token().end(), atom.token_kind()))
+        self.tsa_atom_inner(TsaQuote::Quote, MEASURE_CONTEXT)?;
+        (!self.has_fatal_error()).then(|| self.cur_token().end())
     }
 
     pub(crate) fn tsa_identifier(&mut self) -> (Span, Ident<'a>) {
@@ -801,17 +848,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         matches!(self.state.tsa.frames.last(), Some(TsaFrame::Body(..)))
     }
 
-    fn tsa_untyped_statements(&self) -> bool {
-        self.lexer.tsa.untyped_statements && self.state.tsa.frames.is_empty()
-    }
-
-    pub(crate) fn tsa_untyped<T>(&mut self, parse: impl FnOnce(&mut Self) -> T) -> T {
-        let untyped = mem::replace(&mut self.lexer.tsa.untyped_statements, true);
-        let parsed = parse(self);
-        self.lexer.tsa.untyped_statements = untyped;
-        parsed
-    }
-
     pub(crate) fn tsa_string_literal(&mut self) -> StringLiteral<'a> {
         let span = self.tsa_consume(TsaUse::String);
         StringLiteral::new(span, JSStr::from(PLACEHOLDER), None, self)
@@ -825,7 +861,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     pub(crate) fn tsa_at_pattern(&mut self) -> bool {
         let next = self.lexer.peek_token();
         self.tsa_is_atom(next)
-            && self.source_text.as_bytes().get(next.start() as usize + 1) == Some(&b'<')
     }
 
     pub(crate) fn tsa_pattern(&mut self, start: u32, subject: Expression<'a>) -> Expression<'a> {
@@ -858,16 +893,19 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let Some(parsed) = self.tsa_atom_inner(quote, host) else {
             return measured;
         };
-        let atom = Span::new(measured.start, self.cur_token().end());
+        let read = self.fatal_error.is_none();
+        let atom = if read { Span::new(measured.start, self.cur_token().end()) } else { measured };
         if atom != measured {
             self.tsa_error(
                 TsaErrorKind::ExtentMismatch,
                 Span::new(measured.start, measured.end.min(atom.end)),
             );
         }
-        self.advance(self.cur_kind());
+        if read {
+            self.advance(self.cur_kind());
+        }
         match parsed {
-            TsaAtom::Construct { type_annotation, list, body, inner } => {
+            TsaAtom::Construct { type_annotation, lone, readings, failures, inner } => {
                 match frame {
                     TsaFrame::Host => {}
                     TsaFrame::Type => self.tsa_error(TsaErrorKind::AtomInType, atom),
@@ -883,8 +921,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                     string,
                     subject,
                     type_annotation,
-                    list,
-                    body,
+                    lone,
+                    readings,
+                    failures,
+                    inferred: None,
                     inner,
                 });
             }
@@ -946,45 +986,26 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         match self.cur_kind() {
             Kind::LCurly => {
                 let opening_span = self.cur_token().span();
-                let (list, body) = 'body: {
-                    let (goal, list, name) = match &type_annotation {
-                        Some(annotation) => {
-                            let (element, list) = element_type(annotation);
-                            let reference = reference_name(element);
-                            let name = reference.map(|name| (name.span, name.name));
-                            let Some(goal) =
-                                reference.and_then(|name| TsaGoal::from_name(&name.name))
-                            else {
-                                self.state.tsa.output.errors.push(TsaError {
-                                    kind: TsaErrorKind::UnknownGoal,
-                                    span: annotation.span(),
-                                    name,
-                                });
-                                break 'body (list, self.tsa_any_body(list, body_frame)?);
-                            };
-                            (goal, list, name)
-                        }
-                        None if self.tsa_untyped_statements() => (TsaGoal::Statement, true, None),
-                        None if self.state.tsa.measuring => {
-                            break 'body (true, self.tsa_any_body(true, body_frame)?);
-                        }
-                        None => return self.unexpected(),
-                    };
-                    let body = self.tsa_goal_body(goal, list, body_frame);
-                    if !self.at(Kind::RCurly) {
-                        return self.unexpected();
-                    }
-                    if !list && body.len() != 1 && !self.has_fatal_error() {
-                        self.state.tsa.output.errors.push(TsaError {
-                            kind: TsaErrorKind::ElementCount,
-                            span: Span::new(opening_span.start, self.cur_token().end()),
-                            name,
-                        });
-                    }
-                    (list, body)
+                if self.state.tsa.measuring {
+                    self.tsa_any_body(true, body_frame)?;
+                    let inner = Span::new(opening_span.end, self.cur_token().start());
+                    return Some(TsaAtom::Construct {
+                        type_annotation,
+                        lone: None,
+                        readings: Vec::new(),
+                        failures: Vec::new(),
+                        inner,
+                    });
+                }
+                let lone = self.lookahead(|p| p.tsa_lone_body(body_frame));
+                let (readings, failures) = self.tsa_readings(body_frame);
+                let inner = if readings.is_empty() {
+                    self.set_fatal_error(diagnostics::unexpected_token(opening_span));
+                    Span::empty(opening_span.end)
+                } else {
+                    Span::new(opening_span.end, self.cur_token().start())
                 };
-                let inner = Span::new(opening_span.end, self.cur_token().start());
-                Some(TsaAtom::Construct { type_annotation, list, body, inner })
+                Some(TsaAtom::Construct { type_annotation, lone, readings, failures, inner })
             }
             Kind::LParen => {
                 self.bump_any();
@@ -1001,6 +1022,127 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             }
             _ => self.unexpected(),
         }
+    }
+
+    fn tsa_lone_body(&mut self, frame: TsaFrame) -> Option<TsaAttempt<'a>> {
+        let opening = self.cur_token().start();
+        let checkpoint = self.checkpoint();
+        let errors = self.errors.len();
+        self.bump_any();
+        if !self.tsa_at_atom() {
+            return None;
+        }
+        self.tsa_frame(frame, |p| p.tsa_consume(TsaUse::Identifier));
+        let lone = self.fatal_error.is_none()
+            && self.at(Kind::RCurly)
+            && self.state.tsa.output.holes.len() == checkpoint.tsa().holes + 1;
+        let attempt = self.tsa_attempt(&checkpoint, errors, opening);
+        lone.then_some(attempt)
+    }
+
+    fn tsa_readings(&mut self, frame: TsaFrame) -> (Vec<TsaReading<'a>>, Vec<TsaFailure<'a>>) {
+        let opening = self.cur_token().start();
+        let awaits = (self.state.mentions_await, self.state.encountered_await_identifier);
+        let mut readings = Vec::new();
+        let mut failures = Vec::new();
+        let mut closing = None;
+        for &goal in TsaGoal::ALL {
+            for list in [false, true] {
+                let checkpoint = self.checkpoint();
+                let errors = self.errors.len();
+                let body = self.tsa_goal_body(goal, list, frame);
+                if self.fatal_error.is_none()
+                    && (!self.at(Kind::RCurly)
+                        || closing.is_some_and(|end| end != self.cur_token().end()))
+                {
+                    self.set_unexpected();
+                }
+                let read = self.fatal_error.is_none();
+                if read && closing.is_none() {
+                    closing = Some(self.cur_token().end());
+                }
+                let attempt = self.tsa_attempt(&checkpoint, errors, opening);
+                if read {
+                    readings.push(TsaReading { list, body, attempt });
+                } else {
+                    failures.push(TsaFailure { goal, list, attempt });
+                }
+                self.rewind(checkpoint);
+                self.tsa_forget(opening, awaits);
+            }
+        }
+        if let Some(first) = readings.first() {
+            let checkpoint = self.checkpoint();
+            let errors = self.errors.len();
+            self.tsa_goal_body(first.body.goal(), first.list, frame);
+            self.tsa_attempt(&checkpoint, errors, opening);
+        }
+        (readings, failures)
+    }
+
+    fn tsa_attempt(
+        &mut self,
+        checkpoint: &ParserCheckpoint<'a>,
+        errors: usize,
+        opening: u32,
+    ) -> TsaAttempt<'a> {
+        let lexer_errors = checkpoint.lexer().errors_len();
+        let fatal = self.fatal_error.take().map(|fatal| {
+            self.errors.truncate(fatal.errors_len);
+            if self.lexer.errors.len() < lexer_errors {
+                self.lexer.errors.push(fatal.error);
+                diagnostics::unexpected_token(self.cur_token().span())
+            } else {
+                fatal.error
+            }
+        });
+        let mut diagnostics: Vec<_> = self.lexer.errors.drain(lexer_errors..).collect();
+        diagnostics.extend(self.errors.drain(errors..));
+        diagnostics.extend(fatal);
+        diagnostics.extend(self.tsa_settle(opening));
+        let TsaCheckpoint { constructs, holes, errors, consumed } = checkpoint.tsa();
+        let consumed: FxHashSet<u32> =
+            self.state.tsa.consumed.split_off(consumed).into_iter().collect();
+        let atoms = self.lexer.tsa.atoms.split_off(checkpoint.lexer().tsa_atoms_len());
+        let output = &mut self.state.tsa.output;
+        let mut output = TsaOutput {
+            constructs: output.constructs.split_off(constructs),
+            holes: output.holes.split_off(holes),
+            errors: output.errors.split_off(errors),
+        };
+        output.errors.extend(
+            atoms
+                .into_iter()
+                .filter(|start| !consumed.contains(start))
+                .map(|start| self.tsa_unparsed(start)),
+        );
+        TsaAttempt { output, errors: diagnostics }
+    }
+
+    fn tsa_unparsed(&self, start: u32) -> TsaError<'a> {
+        let end = self.lexer.tsa.extents.get(start).unwrap_or(start + 1);
+        TsaError { kind: TsaErrorKind::AtomNotParsed, span: Span::new(start, end), name: None }
+    }
+
+    fn tsa_settle(&mut self, opening: u32) -> Vec<diagnostics::ParserDiagnostic<'a>> {
+        let mut settled: Vec<Span> = self
+            .state
+            .cover_initialized_name
+            .iter()
+            .filter(|&(&start, _)| start >= opening)
+            .map(|(_, cover)| cover.span)
+            .collect();
+        settled.sort_unstable_by_key(|span| span.start);
+        self.state.cover_initialized_name.retain(|&start, _| start < opening);
+        settled.into_iter().map(diagnostics::cover_initialized_name).collect()
+    }
+
+    fn tsa_forget(&mut self, opening: u32, awaits: (bool, bool)) {
+        let state = &mut self.state;
+        state.cover_initialized_name.retain(|&start, _| start < opening);
+        state.trailing_commas.retain(|&start, _| start < opening);
+        state.not_parenthesized_arrow.retain(|&start| start < opening);
+        (state.mentions_await, state.encountered_await_identifier) = awaits;
     }
 
     fn tsa_goal_body(&mut self, goal: TsaGoal, list: bool, frame: TsaFrame) -> TsaBody<'a> {
@@ -1165,8 +1307,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             string: false,
             subject: None,
             type_annotation: None,
-            list,
-            body,
+            lone: None,
+            readings: Vec::new(),
+            failures: Vec::new(),
+            inferred: Some(TsaInferred { name: self.ident(goal.name()), list, body }),
             inner: whole,
         });
         Program::new(

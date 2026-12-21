@@ -151,7 +151,7 @@ export const searchCode = (
   const replacements = new Map<string, Reading>();
   if (replacement !== undefined && found.replacement !== null) {
     for (const reading of found.replacement) {
-      replacements.set(root(reading, replacement).goal, reading);
+      replacements.set(goal(root(reading, replacement)), reading);
     }
     if (replacements.size === 0) {
       unreadable("replacement", replacement);
@@ -268,7 +268,7 @@ export const searchCode = (
     );
     if (test !== undefined) {
       usable.add("pattern");
-      const other = replacements.get(root(reading, pattern).goal);
+      const other = replacements.get(goal(root(reading, pattern)));
       let built: estree.Expression | undefined = undefined;
       if (other !== undefined && replacement !== undefined) {
         built = attempt("replacement", () => emitted(other, replacement, names, labels));

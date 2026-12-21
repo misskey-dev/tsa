@@ -45,7 +45,7 @@ const errorDiagnostics: Readonly<
   CaptureType: {
     code: 34,
     message: (argument) =>
-      `Cannot tell the node type of '${argument}'. Write it, as in '#<Expression>(const x)'.`,
+      `Cannot infer the node type of '${argument}'. Write it, as in '#<Expression>(const x)'.`,
   },
   DuplicateCapture: {
     code: 23,
@@ -119,6 +119,10 @@ const errorDiagnostics: Readonly<
   TypedHoleMismatch: {
     code: 13,
     message: (argument) => `'${argument}' cannot appear here.`,
+  },
+  UninferredGoal: {
+    code: 40,
+    message: () => "Cannot infer the node type of '#{...}'. Write it, as in '#<Expression>{...}'.",
   },
   UnknownGoal: {
     code: 6,

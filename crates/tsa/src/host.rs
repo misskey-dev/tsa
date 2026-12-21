@@ -24,8 +24,8 @@ fn visit_host<'a>(
         if let Some(subject) = &construct.subject {
             visitor.visit_expression(subject);
         }
-        if bodies {
-            visit_body(visitor, &construct.body);
+        if bodies && let Some(inferred) = &construct.inferred {
+            visit_body(visitor, &inferred.body);
         }
     }
     for hole in &tsa.holes {
@@ -127,14 +127,14 @@ mod tests {
 
     fn nodes(source: &str) -> Vec<Vec<AstType>> {
         let allocator = Allocator::default();
-        let parsed = Parser::new(&allocator, source, SOURCE_TYPE).parse();
+        let parsed = crate::infer::parse(&allocator, source, SOURCE_TYPE);
         assert_eq!(parsed.diagnostics.errors().count(), 0, "{source}");
         hole_nodes(&parsed.program, &parsed.tsa)
     }
 
     fn misplaced(source: &str) -> Vec<&str> {
         let allocator = Allocator::default();
-        let parsed = Parser::new(&allocator, source, SOURCE_TYPE).parse();
+        let parsed = crate::infer::parse(&allocator, source, SOURCE_TYPE);
         assert_eq!(parsed.diagnostics.errors().count(), 0, "{source}");
         misplaced_quotes(&parsed.program, &parsed.tsa)
             .into_iter()
@@ -221,7 +221,7 @@ mod tests {
     fn string_positions_without_type() {
         let source = "const s = #<Statement[]>{ import a from #(b); type C = import(#(d)).E; import f = require(#(g)); export { h } from #(i); };";
         let allocator = Allocator::default();
-        let parsed = Parser::new(&allocator, source, SOURCE_TYPE).parse();
+        let parsed = crate::infer::parse(&allocator, source, SOURCE_TYPE);
         assert_eq!(parsed.diagnostics.errors().count(), 0);
         assert!(parsed.tsa.holes.iter().all(|hole| hole.string));
         assert_eq!(

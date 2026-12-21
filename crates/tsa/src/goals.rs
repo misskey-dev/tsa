@@ -1,4 +1,4 @@
-use oxc_ast_visit::{Visit, VisitMut, utf8_to_utf16::Utf8ToUtf16Converter};
+use oxc_ast_visit::{Visit, VisitMut};
 use oxc_estree::{ESTree, JsonSafeString, Serializer, StructSerializer};
 use oxc_parser::tsa::{TsaBody, TsaOpening};
 use oxc_semantic::ScopeFlags;
@@ -28,22 +28,22 @@ macro_rules! tsa_body_goals {
             }
         }
 
-        pub(crate) fn convert_body(converter: &mut Utf8ToUtf16Converter<'_>, body: &mut TsaBody<'_>) {
+        pub(crate) fn visit_body_mut<'a>(visitor: &mut impl VisitMut<'a>, body: &mut TsaBody<'a>) {
             match body {
                 $(TsaBody::$goal(elements) => {
                     for element in elements.iter_mut() {
-                        converter.$visit(element);
+                        visitor.$visit(element);
                     }
                 })*
-                TsaBody::ParamPattern(parameters) => converter.visit_formal_parameters(parameters),
+                TsaBody::ParamPattern(parameters) => visitor.visit_formal_parameters(parameters),
                 TsaBody::TSEmptyBodyFunctionExpression(functions) => {
                     for function in functions.iter_mut() {
-                        converter.visit_function(function, ScopeFlags::Function);
+                        visitor.visit_function(function, ScopeFlags::Function);
                     }
                 }
                 TsaBody::JSXOpeningElement(openings) => {
                     for opening in openings.iter_mut() {
-                        converter.visit_jsx_opening_element(&mut opening.element);
+                        visitor.visit_jsx_opening_element(&mut opening.element);
                     }
                 }
             }

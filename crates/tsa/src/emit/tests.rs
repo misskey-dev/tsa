@@ -8,7 +8,7 @@ use super::{directives::DirectiveKind, emitted};
 use crate::serialize::Offsets;
 
 fn statement<'a>(allocator: &'a Allocator, text: &'a str) -> Statement<'a> {
-    let mut parsed = Parser::new(allocator, text, SourceType::ts()).parse();
+    let mut parsed = crate::infer::parse(allocator, text, SourceType::ts());
     assert!(!parsed.diagnostics.has_errors(), "{text}");
     parsed.program.body.remove(0)
 }

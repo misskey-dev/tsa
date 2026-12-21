@@ -875,7 +875,9 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
         if let Some(fatal_error) = parser.fatal_error.take() {
             has_fatal_error = true;
             parser.errors.truncate(fatal_error.errors_len);
-            if !parser.lexer.errors.is_empty() && parser.cur_kind().is_eof() {
+            if (!parser.lexer.errors.is_empty() && parser.cur_kind().is_eof())
+                || parser.tsa_unread()
+            {
                 // Noop
             } else {
                 parser.error(fatal_error.error);

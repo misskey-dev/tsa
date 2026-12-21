@@ -11,7 +11,6 @@ pub(crate) struct TsaLexer {
     pub(crate) atoms: Vec<u32>,
     pub(crate) hashbang: bool,
     pub(crate) jsx_child: bool,
-    pub(crate) untyped_statements: bool,
     pub(crate) jsx_depth: u32,
 }
 
@@ -43,16 +42,11 @@ impl TsaLexer {
 impl<C: Config> Lexer<'_, C> {
     pub(super) fn tsa_atom(&mut self) -> Kind {
         let start = self.token_start;
-        let (end, kind) = self.tsa.extents.measure(
-            self.allocator,
-            self.source.whole(),
-            self.source_type,
-            start,
-            self.tsa.untyped_statements,
-        );
+        let end =
+            self.tsa.extents.measure(self.allocator, self.source.whole(), self.source_type, start);
         while self.source.offset() < end && self.source.next_char().is_some() {}
         self.tsa.atoms.push(start);
-        kind
+        Kind::Ident
     }
 
     pub(super) fn tsa_hashbang(&mut self) -> Kind {
@@ -73,7 +67,7 @@ impl<C: Config> Lexer<'_, C> {
     }
 
     pub(crate) fn tsa_is_atom(&self, token: Token) -> bool {
-        matches!(token.kind(), Kind::Ident | Kind::Str) && self.tsa_starts_atom(token.start())
+        token.kind() == Kind::Ident && self.tsa_starts_atom(token.start())
     }
 
     pub(crate) fn tsa_starts_atom(&self, start: u32) -> bool {

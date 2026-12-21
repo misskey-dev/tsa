@@ -18,7 +18,8 @@ export type Construct = Span & {
   readonly string: boolean;
   readonly subject: Node | null;
   readonly typeAnnotation: Node | null;
-  readonly goal: string;
+  readonly goal: string | null;
+  readonly nodeType: string | null;
   readonly list: boolean;
   readonly body: readonly (Node | null)[];
 };

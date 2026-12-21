@@ -24,6 +24,7 @@ const code = {
   SpreadOutsideList: 15,
   Syntax: 1,
   TypedHoleMismatch: 13,
+  UninferredGoal: 40,
   UnknownGoal: 6,
   UnsupportedGoal: 24,
   ValueHoleInDeclare: 33,
@@ -42,17 +43,26 @@ const syntax = (source: string): readonly Reported[] =>
 it("reports the parser's syntax errors under one code with the parser's message", () => {
   for (const source of [
     "const broken = #<Expression>{ 1 ;",
-    "if (s #= #<TSType>{ -#(void) }) {}",
-    "const q = #<TSType>{ -#(n) };",
     "const P = #<Expression>",
     "const P = n #= #<Expression> // c\r\n",
     "const c = #<JSXChild[]>{ <a>x}</a> };",
     "const f = #<TSEmptyBodyFunctionExpression>{ (a): U {} };",
     "const t = #<TemplateElement>{ }\\u` };",
-    "const q = #{ a };",
+    "async function f() { return #<Expression>{ g(#(await)) }; }",
+    "const q = #<VariableDeclarator>{ a = 1, b = };",
+    "const p = #<TSTypePredicate>{ [] };",
+    "const i = #<TSIntrinsicKeyword>{ string };",
   ].map((body) => inMethod(body))) {
     expect([source, syntax(source).length > 0]).toEqual([source, true]);
     expect([source, reported(source)]).toEqual([source, syntax(source)]);
+  }
+});
+
+it("reads a hole after a minus in a type as the number that the minus negates", () => {
+  for (const source of ["if (s #= #<TSType>{ -#(void) }) {}", "const q = #<TSType>{ -#(n) };"].map(
+    (body) => inMethod(body),
+  )) {
+    expect([source, reported(source)]).toEqual([source, []]);
   }
 });
 
@@ -61,6 +71,17 @@ it("reads a hole alone as the whole node of a goal that one form of type stands 
     "if (this #= #<TSTypePredicate>{ #(const a) }) return a;",
     "if (this #= #<TSIntrinsicKeyword>{ #(const a) }) return a;",
     "return #<TSTypePredicate>{ #(this) };",
+  ].map((body) => inMethod(body))) {
+    expect([source, reported(source)]).toEqual([source, []]);
+  }
+});
+
+it("reads a hole alone as the whole node of a goal whose code begins with a keyword or a mark", () => {
+  for (const source of [
+    "if (this #= #<CatchClause>{ #(const a) }) return a;",
+    "if (this #= #<TSTypeAnnotation>{ #<TSTypeAnnotation>(const a) }) return a;",
+    "if (this #= #<FunctionBody>{ #(const a) }) return a;",
+    "return #<CatchClause>{ #(this) };",
   ].map((body) => inMethod(body))) {
     expect([source, reported(source)]).toEqual([source, []]);
   }
@@ -216,6 +237,37 @@ const tsaErrors: readonly (readonly [string, readonly Reported[]])[] = [
     [[code.UnsupportedGoal, "'\\u004Eode' is not supported in '#<T>{...}'."]],
   ],
   [
+    inMethod("const q = #{ a };"),
+    [
+      [
+        code.UninferredGoal,
+        "Cannot infer the node type of '#{...}'. Write it, as in '#<Expression>{...}'.",
+      ],
+    ],
+  ],
+  [
+    inMethod("const q = #{ #(x) };"),
+    [
+      [
+        code.UninferredGoal,
+        "Cannot infer the node type of '#{...}'. Write it, as in '#<Expression>{...}'.",
+      ],
+    ],
+  ],
+  [
+    inMethod("if (this #= #{ a }) return;"),
+    [
+      [
+        code.UninferredGoal,
+        "Cannot infer the node type of '#{...}'. Write it, as in '#<Expression>{...}'.",
+      ],
+    ],
+  ],
+  [
+    inMethod("const n = #<Node>{ a > b + };"),
+    [[code.UnsupportedGoal, "'Node' is not supported in '#<T>{...}'."]],
+  ],
+  [
     inMethod("const c = #<JSXChild>{ <a /> };"),
     [[code.ElementCount, "Expected exactly one 'JSXChild'. Use 'JSXChild[]' for a list."]],
   ],
@@ -230,10 +282,7 @@ const tsaErrors: readonly (readonly [string, readonly Reported[]])[] = [
   ],
   [
     inMethod("function g() { return #<Expression>{ f(#(await)) }; }"),
-    [
-      [code.ExtentMismatch, "Cannot determine where '#' ends."],
-      [code.ExtentMismatch, "Cannot determine where '#' ends."],
-    ],
+    [[code.ExtentMismatch, "Cannot determine where '#' ends."]],
   ],
   [
     "export const q = #<Expression>{ 1 };\n",
@@ -267,32 +316,12 @@ it("reports each tsa error with its code and message", () => {
 
 const tsaErrorsBeforeSyntaxErrors: readonly (readonly [string, readonly Reported[]])[] = [
   [
-    inMethod("async function f() { return #<Expression>{ g(#(await)) }; }"),
-    [[code.ExtentMismatch, "Cannot determine where '#' ends."]],
-  ],
-  [
     inMethod("const a = #<Expression>{ #(x)#(y) };"),
     [[code.AtomNotParsed, "'#(y)' was not parsed."]],
   ],
   [
-    inMethod("const q = #<VariableDeclarator>{ a = 1, b = };"),
-    [[code.ExtentMismatch, "Cannot determine where '#' ends."]],
-  ],
-  [
-    inMethod("const n = #<Node>{ a > b + };"),
-    [[code.UnsupportedGoal, "'Node' is not supported in '#<T>{...}'."]],
-  ],
-  [
     inMethod("const q = #<Foo>{ a };\na?.b = 1;"),
     [[code.UnknownGoal, "Cannot find node type 'Foo'."]],
-  ],
-  [
-    inMethod("const p = #<TSTypePredicate>{ [] };"),
-    [[code.ExtentMismatch, "Cannot determine where '#' ends."]],
-  ],
-  [
-    inMethod("const i = #<TSIntrinsicKeyword>{ string };"),
-    [[code.ExtentMismatch, "Cannot determine where '#' ends."]],
   ],
 ];
 

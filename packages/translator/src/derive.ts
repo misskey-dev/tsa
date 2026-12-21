@@ -112,7 +112,7 @@ const emit = (source: string, responses: object): Emitted =>
 
 const key = (span: Span): string => `${span.start}:${span.end}`;
 
-const isTyped = (construct: Construct): boolean => construct.typeAnnotation !== null;
+const isInferred = (construct: Construct): boolean => construct.nodeType !== null;
 
 export const derive = (source: string, options: DeriveOptions): Derived => {
   const { plan: planned, ...parsed } = analyze(source);
@@ -125,7 +125,12 @@ export const derive = (source: string, options: DeriveOptions): Derived => {
   }
   const owned = owners(parsed.holes, parsed.constructs);
   const sites = new Map<string, Site>();
-  for (const construct of parsed.constructs.filter(isTyped)) {
+  const uninferred = new Set(
+    parsed.constructs
+      .filter((construct) => !isInferred(construct))
+      .map((construct) => key(construct)),
+  );
+  for (const construct of parsed.constructs.filter(isInferred)) {
     const holes = [...owned]
       .filter(([, owner]) => owner === construct)
       .map(([hole]) => hole)
@@ -208,6 +213,9 @@ export const derive = (source: string, options: DeriveOptions): Derived => {
     };
   };
   const respond = (span: Span): SiteResponse | null => {
+    if (uninferred.has(key(span))) {
+      return null;
+    }
     const site = sites.get(key(span));
     if (site === undefined) {
       throw new Defect();
