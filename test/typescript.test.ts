@@ -854,3 +854,52 @@ export abstract class Rules extends Tsa {
   const file = sourceFile("let a: X; let b: a.Y; let c: Z<W>;", ts.ScriptKind.TS, true);
   expect(references.names(file).map((name) => name.getText())).toEqual(["X", "a.Y", "W"]);
 });
+
+it("matches and builds the decorators of classes and parameters through the TypeScript connection", () => {
+  const decorated = instantiate(
+    `import { type Decorator, type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  classes(node: Node) {
+    if (node #= #<Statement>{ #(...const ds) abstract class #(void) { #(...) } }) return ds;
+    return undefined;
+  }
+
+  parameters(node: Node) {
+    if (node #= #<FormalParameter>{ #(...const ds) #<BindingIdentifier>(void): #(void) }) return ds;
+    return undefined;
+  }
+
+  build(ds: readonly Decorator[]) {
+    return #<Statement>{ #(...ds) class A {} };
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as {
+    readonly classes: (node: ts.Node) => readonly ts.Decorator[] | undefined;
+    readonly parameters: (node: ts.Node) => readonly ts.Decorator[] | undefined;
+    readonly build: (decorators: readonly ts.Decorator[]) => ts.Statement;
+  };
+  const [base, undecorated, holder] = sourceFile(
+    "@a @b() abstract class K {} abstract class L {} class M { constructor(@c() p: P, q: Q) {} }",
+    ts.ScriptKind.TS,
+    true,
+  ).statements.filter((statement) => ts.isClassDeclaration(statement));
+  const decorators = [...(ts.getDecorators(base!) ?? [])];
+  const [constructor] = holder!.members.filter((member) => ts.isConstructorDeclaration(member));
+  const [decoratedParameter, plainParameter] = constructor!.parameters;
+  expect(decorated.classes(base!)).toEqual(decorators);
+  expect(decorated.classes(undecorated!)).toEqual([]);
+  expect(decorated.parameters(decoratedParameter!)).toEqual([
+    ...(ts.getDecorators(decoratedParameter!) ?? []),
+  ]);
+  expect(decorated.parameters(plainParameter!)).toEqual([]);
+  expect(
+    printer.printNode(
+      ts.EmitHint.Unspecified,
+      decorated.build(decorators),
+      ts.createSourceFile("", "", ts.ScriptTarget.Latest),
+    ),
+  ).toBe("@a\n@b()\nclass A {\n}");
+});

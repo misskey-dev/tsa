@@ -189,7 +189,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 let start = p.cur_start();
                 // A parameter that starts with an identifier or a pattern has no decorators
                 // or modifiers, which are all keywords or `@`.
-                let param = if matches!(p.cur_kind(), Kind::Ident | Kind::LCurly | Kind::LBrack) {
+                let param = if matches!(p.cur_kind(), Kind::Ident | Kind::LCurly | Kind::LBrack)
+                    && !p.tsa_at_decorators()
+                {
                     p.parse_formal_parameter_without_modifiers(start)
                 } else {
                     let decorators = p.parse_decorators();

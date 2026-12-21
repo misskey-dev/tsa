@@ -84,9 +84,26 @@ const holeDepth = (hole: Hole): number => {
 
 const listed = new Set(["SpreadCapture", "Rest", "Spread"]);
 
+const nameStart = (node: Node, hole: Hole): boolean => {
+  if (node.start === hole.start) {
+    return true;
+  }
+  const decorators = [node.decorators].flat().filter(isNode);
+  const [first] = decorators;
+  const last = decorators.at(-1);
+  if (first === undefined || last === undefined) {
+    return false;
+  }
+  return (
+    node.start === first.start &&
+    hole.start >= last.end &&
+    children(node).every((child) => decorators.includes(child) || child.start >= hole.end)
+  );
+};
+
 const covers = (node: Node, hole: Hole): boolean =>
-  node.start === hole.start &&
-  (node.end === hole.end || (node.type === "Identifier" && node.end > hole.end));
+  (node.start === hole.start && node.end === hole.end) ||
+  (node.type === "Identifier" && node.end > hole.end && nameStart(node, hole));
 
 export const siteSlots = (site: Site): Map<Node, Hole> => {
   const slots = new Map<Node, Hole>();

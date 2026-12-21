@@ -726,3 +726,66 @@ export abstract class Rules extends Tsa {
   expect(shape(bodies.overloaded!(overloads))).toEqual(shape(overloads.slice(1)));
   expect(shape(bodies.declare!(declaration!.body as Node))).toEqual(shape(declaration));
 });
+
+it("matches and builds holes for the decorators of classes, members, and parameters", () => {
+  const decorated =
+    rules(`import { type Decorator, type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  declared(node: Node) {
+    if (node #= #<Statement>{ #(...const ds) class #(void) { #(...) } }) return ds;
+    return undefined;
+  }
+
+  exported(node: Node) {
+    if (node #= #<Statement>{ export #(...const ds) class #(void) { #(...) } }) return ds;
+    if (node #= #<Statement>{ export default #(...const ds) class { #(...) } }) return ds;
+    return undefined;
+  }
+
+  expressed(node: Node) {
+    if (node #= #<Expression>{ #(...const ds) class { #(...) } }) return ds;
+    return undefined;
+  }
+
+  member(node: Node) {
+    if (node #= #<ClassElement>{ #(...const ds) #<IdentifierName>(void)(#(...)) {} }) return ds;
+    return undefined;
+  }
+
+  parameter(node: Node) {
+    if (node #= #<FormalParameter>{ #(...const ds) #<BindingIdentifier>(void) }) return ds;
+    return undefined;
+  }
+
+  optional(node: Node) {
+    if (node #= #<FormalParameter>{ #(...const ds) #<BindingIdentifier>(void)? }) return ds;
+    return undefined;
+  }
+
+  build(ds: readonly Decorator[]) {
+    return #<Statement>{ #(...ds) class A {} };
+  }
+}
+`);
+  const [declaration, plain, named, unnamed, held] = statements(
+    "@a @b() class A {} class B { m(@c q, r, @h s?) {} @d n() {} } export @e class C {} export default @f class {} x = @g class {};",
+  );
+  const { body } = plain!.body as { readonly body: readonly Node[] };
+  const parameters = (body[0]!.value as { readonly params: readonly Node[] }).params;
+  const decorators = declaration!.decorators as readonly Node[];
+  expect(shape(decorated.declared!(declaration))).toEqual(shape(decorators));
+  expect(decorated.declared!(plain)).toEqual([]);
+  expect(shape(decorated.exported!(named))).toEqual(shape((named!.declaration as Node).decorators));
+  expect(shape(decorated.exported!(unnamed))).toEqual(
+    shape((unnamed!.declaration as Node).decorators),
+  );
+  const assigned = (held!.expression as Node).right as Node;
+  expect(shape(decorated.expressed!(assigned))).toEqual(shape(assigned.decorators));
+  expect(decorated.member!(body[0])).toEqual([]);
+  expect(shape(decorated.member!(body[1]))).toEqual(shape(body[1]!.decorators));
+  expect(shape(decorated.parameter!(parameters[0]))).toEqual(shape(parameters[0]!.decorators));
+  expect(decorated.parameter!(parameters[1])).toEqual([]);
+  expect(shape(decorated.optional!(parameters[2]))).toEqual(shape(parameters[2]!.decorators));
+  expect(decorated.optional!(parameters[1])).toBeUndefined();
+  expect(shape(decorated.build!(decorators))).toEqual(shape(statements("@a @b() class A {}")[0]));
+});

@@ -291,6 +291,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     #[expect(clippy::inline_always)]
     #[inline(always)]
     fn parse_primary_expression(&mut self) -> Expression<'a> {
+        if self.tsa_at_decorated_class() {
+            return self.parse_decorated_expression();
+        }
         // Ordinary identifiers do not need async-function or contextual-keyword disambiguation.
         if self.at(Kind::Ident) {
             return self.parse_plain_identifier_expression();
@@ -1417,7 +1420,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
         let kind = self.cur_kind();
         let lhs_parenthesized = kind == Kind::LParen;
-        let lhs = if kind == Kind::Ident {
+        let lhs = if kind == Kind::Ident && !self.tsa_at_decorated_class() {
             // Identifiers cannot start a unary or prefix-update expression. Parse their
             // suffixes directly, keeping pure annotations inside the postfix update.
             let pure_comments = self.lexer.trivia_builder.previous_token_pure_comments();
@@ -1692,7 +1695,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let start = self.cur_start();
         let kind = self.cur_kind();
         let lhs_parenthesized = kind == Kind::LParen;
-        let lhs = if matches!(kind, Kind::Ident | Kind::This) || kind.is_literal() {
+        let lhs = if (matches!(kind, Kind::Ident | Kind::This) || kind.is_literal())
+            && !self.tsa_at_decorated_class()
+        {
             let pure_comments = self.lexer.trivia_builder.previous_token_pure_comments();
             let primary = match kind {
                 Kind::Ident => {
@@ -2175,7 +2180,12 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     pub(crate) fn parse_decorators(&mut self) -> ArenaVec<'a, Decorator<'a>> {
-        self.collect_list(|p| p.at(Kind::At).then(|| p.parse_decorator()))
+        self.collect_list(|p| {
+            if p.at(Kind::At) {
+                return Some(p.parse_decorator());
+            }
+            p.tsa_at_decorators().then(|| p.tsa_decorator_hole())
+        })
     }
 
     /// `Decorator`[Yield, Await]:

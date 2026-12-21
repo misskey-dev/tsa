@@ -506,7 +506,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                     return self.fatal_error(diagnostics::unexpected_export(stmt.span()));
                 }
             }
-            Kind::At => {
+            kind if kind == Kind::At || self.tsa_at_decorated_class() => {
                 let class_start = self.cur_start();
                 let after_export_decorators = self.parse_decorators();
                 if !decorators.is_empty() {
@@ -743,7 +743,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.lexer.trivia_builder.previous_token_no_side_effects_comments();
 
         // export default @decorator ...
-        if self.at(Kind::At) {
+        if self.at(Kind::At) || self.tsa_at_decorated_class() {
             let after_export_decorators = self.parse_decorators();
             // @decorator export default @decorator ...
             if !decorators.is_empty() {

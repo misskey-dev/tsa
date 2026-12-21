@@ -461,11 +461,15 @@ const emitter = (site: Site, code: Code) => {
       if (listed.has(hole.kind)) {
         collectInner(node, hole);
       }
-      return;
     }
+    const covered = (child: Node): boolean =>
+      hole !== undefined &&
+      node.end === hole.end &&
+      child.start >= hole.start &&
+      child.end <= hole.end;
     for (const [key, value] of Object.entries(node)) {
       for (const child of [value].flat()) {
-        if (isNode(child)) {
+        if (isNode(child) && !covered(child)) {
           collect(child, [...path, node], fieldIn(node, key).slot);
         }
       }

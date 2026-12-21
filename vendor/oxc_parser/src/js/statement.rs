@@ -143,6 +143,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let parenthesized_targets_len = self.state.parenthesized_targets.len();
 
         let mut stmt = match self.cur_kind() {
+            _ if self.tsa_at_decorated_class() => self.parse_decorated_statement(stmt_ctx),
             Kind::LCurly => self.parse_block_statement(),
             Kind::Semicolon => self.parse_empty_statement(),
             Kind::If => self.parse_if_statement(),

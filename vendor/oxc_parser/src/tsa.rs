@@ -748,6 +748,43 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         Statement::new_expression_statement(self.end_span(start), expression, self)
     }
 
+    fn tsa_next_on_line(&mut self, decorated: impl Fn(Kind) -> bool) -> bool {
+        if !self.tsa_at_atom() {
+            return false;
+        }
+        let next = self.lexer.peek_token();
+        !next.is_on_new_line() && (self.tsa_is_atom(next) || decorated(next.kind()))
+    }
+
+    pub(crate) fn tsa_at_decorators(&mut self) -> bool {
+        self.tsa_next_on_line(|kind| {
+            kind.is_identifier_name()
+                || kind.is_number()
+                || matches!(
+                    kind,
+                    Kind::At
+                        | Kind::Dot3
+                        | Kind::LBrack
+                        | Kind::LCurly
+                        | Kind::PrivateIdentifier
+                        | Kind::Star
+                        | Kind::Str
+                )
+        })
+    }
+
+    pub(crate) fn tsa_at_decorated_class(&mut self) -> bool {
+        self.tsa_next_on_line(|kind| {
+            matches!(kind, Kind::Abstract | Kind::At | Kind::Class | Kind::Export)
+        })
+    }
+
+    pub(crate) fn tsa_decorator_hole(&mut self) -> Decorator<'a> {
+        let start = self.cur_start();
+        let expression = self.parse_identifier_expression();
+        Decorator::new(self.end_span(start), expression, self)
+    }
+
     pub(crate) fn tsa_statements_hole(&mut self) -> (Span, ArenaVec<'a, Statement<'a>>) {
         let statement = self.tsa_statement_hole();
         let span = statement.span();
