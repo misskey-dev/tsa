@@ -941,6 +941,49 @@ export abstract class Rules extends Tsa {
   ).toBe("@a\n@b()\nclass A {\n}");
 });
 
+it("reads the fields of captured nodes through the TypeScript connection", () => {
+  const fields = instantiate(
+    `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  loop(node: Node) {
+    if (node #= #<Statement>{ #<ForStatement>(const y) } && y.body #= #<Statement>{ { #(...const s) } }) return s;
+    return undefined;
+  }
+
+  generator(node: Node) {
+    if (node #= #<Expression>{ #<FunctionExpression>(const f) }) return f.generator;
+    return undefined;
+  }
+
+  property(node: Node) {
+    if (node #= #<Expression>{ #<StaticMemberExpression>(const m) }) return m.property.name;
+    return undefined;
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as {
+    readonly loop: (node: ts.Node) => readonly ts.Statement[] | undefined;
+    readonly generator: (node: ts.Node) => boolean | undefined;
+    readonly property: (node: ts.Node) => string | undefined;
+  };
+  const [block, single, functions, member] = sourceFile(
+    "for (;;) { a; b; } for (;;) a; [function* () {}, function () {}]; a.b;",
+    ts.ScriptKind.TS,
+    true,
+  ).statements;
+  const looped = block as ts.ForStatement;
+  const [generated, ordinary] = (
+    (functions as ts.ExpressionStatement).expression as ts.ArrayLiteralExpression
+  ).elements;
+  expect([...(fields.loop(looped) ?? [])]).toEqual([...(looped.statement as ts.Block).statements]);
+  expect(fields.loop(single!)).toBeUndefined();
+  expect(fields.generator(generated!)).toBe(true);
+  expect(fields.generator(ordinary!)).toBe(false);
+  expect(fields.property((member as ts.ExpressionStatement).expression)).toBe("b");
+});
+
 it("binds the node of a parameter to an untyped hole that is the whole pattern of a name", () => {
   const parameterNodes = instantiate(
     `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";

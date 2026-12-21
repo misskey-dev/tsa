@@ -18,7 +18,7 @@ use oxc_str::Ident;
 
 use self::{
     directives::{Directive, covered, is_line_break, take_directives},
-    emitter::{Emitter, owned_holes},
+    emitter::{Emitter, Fields, owned_holes},
     estree::EmittedNode,
     ignored::{Region, ignored_ranges, regions_of, reported, widened},
     imports::{
@@ -341,6 +341,7 @@ fn emitted(source: &str, responses_json: &str) -> Option<Emitted> {
     let responses = responses(&json, root, &plan)?;
     let b = AstBuilder::new(&allocator);
     let modules = modules(&b, &json, root)?;
+    let fields = Fields::parse(&json, root)?;
     let mut names = Names::new(&plan.prefix);
     let owned = owned_holes(&tsa);
     let levels = if check {
@@ -386,6 +387,7 @@ fn emitted(source: &str, responses_json: &str) -> Option<Emitted> {
         types,
         members: Vec::new(),
         captures: Vec::new(),
+        readable: Vec::new(),
         failures: Vec::new(),
         unreadable: false,
     };
@@ -407,6 +409,7 @@ fn emitted(source: &str, responses_json: &str) -> Option<Emitted> {
     for statement in program.body.iter_mut() {
         emitter.visit_statement(statement);
     }
+    emitter.read_fields(&mut program, &fields);
     if emitter.unreadable {
         return None;
     }

@@ -72,6 +72,26 @@ const fieldShapes = (
   return fields;
 };
 
+const listed = (type: ts.TypeNode): boolean =>
+  ts.isArrayTypeNode(type) ||
+  ts.isTupleTypeNode(type) ||
+  (ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) && type.typeName.text === "Array");
+
+const listFields = (declaration: ts.InterfaceDeclaration): ReadonlySet<string> =>
+  new Set(
+    declaration.members.flatMap((member) => {
+      if (
+        ts.isPropertySignature(member) &&
+        ts.isIdentifier(member.name) &&
+        member.type !== undefined &&
+        listed(member.type)
+      ) {
+        return [member.name.text];
+      }
+      return [];
+    }),
+  );
+
 const interfaceNodes = (shapes: Shapes, name: string): string[] => {
   if (shapes.tags.has(name)) {
     return [name];
@@ -149,6 +169,7 @@ const fieldEntries = (
   ambiguous: Set<string>,
 ): Entry[] => {
   const { written, expanded } = overlaidFields(shapes, name, declaration);
+  const lists = listFields(declaration);
   const fields: Entry[] = [];
   for (const [field, shape] of written) {
     addAmbiguous(shapes, expanded.get(field)!.nodes, ambiguous);
@@ -159,6 +180,9 @@ const fieldEntries = (
     ];
     if (omittedWhenAbsent.get(name)?.has(field)) {
       entries.push(["omittable", f.createTrue()]);
+    }
+    if (lists.has(field)) {
+      entries.push(["list", f.createTrue()]);
     }
     fields.push([field, record(entries)]);
   }

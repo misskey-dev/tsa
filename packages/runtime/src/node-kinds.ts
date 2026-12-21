@@ -1025,6 +1025,7 @@ export const nodeKinds = {
           nodes: ["Directive", "Statement"],
           values: [],
           kinds: [],
+          list: true,
         },
         sourceType: {
           nodes: [],
@@ -1045,6 +1046,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         name: {
           nodes: [],
@@ -1070,6 +1072,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         name: {
           nodes: [],
@@ -1095,6 +1098,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         name: {
           nodes: [],
@@ -1120,6 +1124,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         name: {
           nodes: [],
@@ -1149,6 +1154,7 @@ export const nodeKinds = {
           nodes: ["ArrayExpressionElement"],
           values: [],
           kinds: ["null"],
+          list: true,
         },
       },
     },
@@ -1159,6 +1165,7 @@ export const nodeKinds = {
           nodes: ["ObjectPropertyKind"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -1249,11 +1256,13 @@ export const nodeKinds = {
           nodes: ["TemplateElement"],
           values: [],
           kinds: [],
+          list: true,
         },
         expressions: {
           nodes: ["Expression"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -1384,6 +1393,7 @@ export const nodeKinds = {
           nodes: ["Argument"],
           values: [],
           kinds: [],
+          list: true,
         },
         optional: {
           nodes: [],
@@ -1409,6 +1419,7 @@ export const nodeKinds = {
           nodes: ["Argument"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -1624,11 +1635,13 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         elements: {
           nodes: ["ArrayAssignmentTargetElement", "AssignmentTargetRest"],
           values: [],
           kinds: ["null"],
+          list: true,
         },
         optional: {
           nodes: [],
@@ -1649,11 +1662,13 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         properties: {
           nodes: ["AssignmentTargetProperty", "AssignmentTargetRest"],
           values: [],
           kinds: [],
+          list: true,
         },
         optional: {
           nodes: [],
@@ -1674,6 +1689,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         argument: {
           nodes: ["AssignmentTarget"],
@@ -1704,6 +1720,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         left: {
           nodes: ["AssignmentTarget"],
@@ -1814,6 +1831,7 @@ export const nodeKinds = {
           nodes: ["Expression"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -1883,6 +1901,7 @@ export const nodeKinds = {
           nodes: ["Statement"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -1898,6 +1917,7 @@ export const nodeKinds = {
           nodes: ["VariableDeclarator"],
           values: [],
           kinds: [],
+          list: true,
         },
         declare: {
           nodes: [],
@@ -2122,6 +2142,7 @@ export const nodeKinds = {
           nodes: ["SwitchCase"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -2137,6 +2158,7 @@ export const nodeKinds = {
           nodes: ["Statement"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -2211,6 +2233,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         left: {
           nodes: ["BindingPattern"],
@@ -2241,11 +2264,13 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         properties: {
           nodes: ["BindingProperty", "BindingRestElement"],
           values: [],
           kinds: [],
+          list: true,
         },
         optional: {
           nodes: [],
@@ -2306,11 +2331,13 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         elements: {
           nodes: ["ArrayPatternElement", "BindingRestElement"],
           values: [],
           kinds: ["null"],
+          list: true,
         },
         optional: {
           nodes: [],
@@ -2331,6 +2358,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         argument: {
           nodes: ["BindingPattern"],
@@ -2386,6 +2414,7 @@ export const nodeKinds = {
           nodes: ["TSThisParameter", "ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -2436,6 +2465,7 @@ export const nodeKinds = {
           nodes: ["TSThisParameter", "ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -2486,6 +2516,7 @@ export const nodeKinds = {
           nodes: ["TSThisParameter", "ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -2536,6 +2567,7 @@ export const nodeKinds = {
           nodes: ["TSThisParameter", "ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -2566,6 +2598,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         optional: {
           nodes: [],
@@ -2596,6 +2629,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         override: {
           nodes: [],
@@ -2626,6 +2660,7 @@ export const nodeKinds = {
           nodes: ["Directive", "Statement"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -2651,6 +2686,7 @@ export const nodeKinds = {
           nodes: ["ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -2696,6 +2732,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         id: {
           nodes: ["BindingIdentifier"],
@@ -2721,6 +2758,7 @@ export const nodeKinds = {
           nodes: ["TSClassImplements"],
           values: [],
           kinds: [],
+          list: true,
         },
         body: {
           nodes: ["ClassBody"],
@@ -2746,6 +2784,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         id: {
           nodes: ["BindingIdentifier"],
@@ -2771,6 +2810,7 @@ export const nodeKinds = {
           nodes: ["TSClassImplements"],
           values: [],
           kinds: [],
+          list: true,
         },
         body: {
           nodes: ["ClassBody"],
@@ -2796,6 +2836,7 @@ export const nodeKinds = {
           nodes: ["ClassElement"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -2806,6 +2847,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         key: {
           nodes: ["PropertyKey"],
@@ -2856,6 +2898,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         key: {
           nodes: ["PropertyKey"],
@@ -2906,6 +2949,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         key: {
           nodes: ["PropertyKey"],
@@ -2971,6 +3015,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         key: {
           nodes: ["PropertyKey"],
@@ -3046,6 +3091,7 @@ export const nodeKinds = {
           nodes: ["Statement"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -3056,6 +3102,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         key: {
           nodes: ["PropertyKey"],
@@ -3121,6 +3168,7 @@ export const nodeKinds = {
           nodes: ["Decorator"],
           values: [],
           kinds: [],
+          list: true,
         },
         key: {
           nodes: ["PropertyKey"],
@@ -3206,6 +3254,7 @@ export const nodeKinds = {
           nodes: ["ImportDeclarationSpecifier"],
           values: [],
           kinds: [],
+          list: true,
         },
         source: {
           nodes: ["StringLiteral"],
@@ -3221,6 +3270,7 @@ export const nodeKinds = {
           nodes: ["ImportAttribute"],
           values: [],
           kinds: [],
+          list: true,
         },
         importKind: {
           nodes: [],
@@ -3296,6 +3346,7 @@ export const nodeKinds = {
           nodes: ["ExportSpecifier"],
           values: [],
           kinds: [],
+          list: true,
         },
         source: {
           nodes: ["StringLiteral"],
@@ -3311,6 +3362,7 @@ export const nodeKinds = {
           nodes: ["ImportAttribute"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -3346,6 +3398,7 @@ export const nodeKinds = {
           nodes: ["ImportAttribute"],
           values: [],
           kinds: [],
+          list: true,
         },
         exportKind: {
           nodes: [],
@@ -3386,6 +3439,7 @@ export const nodeKinds = {
           nodes: ["Argument"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -3501,6 +3555,7 @@ export const nodeKinds = {
           nodes: ["JSXChild"],
           values: [],
           kinds: [],
+          list: true,
         },
         closingElement: {
           nodes: ["JSXClosingElement"],
@@ -3526,6 +3581,7 @@ export const nodeKinds = {
           nodes: ["JSXAttributeItem"],
           values: [],
           kinds: [],
+          list: true,
         },
         selfClosing: {
           nodes: [],
@@ -3556,6 +3612,7 @@ export const nodeKinds = {
           nodes: ["JSXChild"],
           values: [],
           kinds: [],
+          list: true,
         },
         closingFragment: {
           nodes: ["JSXClosingFragment"],
@@ -3683,6 +3740,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         name: {
           nodes: [],
@@ -3733,6 +3791,7 @@ export const nodeKinds = {
           nodes: ["TSEnumMember"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -3808,6 +3867,7 @@ export const nodeKinds = {
           nodes: ["TSType"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -3818,6 +3878,7 @@ export const nodeKinds = {
           nodes: ["TSType"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -3878,6 +3939,7 @@ export const nodeKinds = {
           nodes: ["TSTupleElement"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -4014,6 +4076,7 @@ export const nodeKinds = {
           nodes: ["TSType"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -4059,6 +4122,7 @@ export const nodeKinds = {
           nodes: ["TSTypeParameter"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -4119,6 +4183,7 @@ export const nodeKinds = {
           nodes: ["TSInterfaceHeritage"],
           values: [],
           kinds: [],
+          list: true,
         },
         body: {
           nodes: ["TSInterfaceBody"],
@@ -4139,6 +4204,7 @@ export const nodeKinds = {
           nodes: ["TSSignature"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -4189,6 +4255,7 @@ export const nodeKinds = {
           nodes: ["TSIndexSignatureName"],
           values: [],
           kinds: [],
+          list: true,
         },
         typeAnnotation: {
           nodes: ["TSTypeAnnotation"],
@@ -4224,6 +4291,7 @@ export const nodeKinds = {
           nodes: ["TSThisParameter", "ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -4264,6 +4332,7 @@ export const nodeKinds = {
           nodes: ["TSThisParameter", "ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -4299,6 +4368,7 @@ export const nodeKinds = {
           nodes: ["ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -4314,6 +4384,7 @@ export const nodeKinds = {
           nodes: [],
           values: [],
           kinds: [],
+          list: true,
         },
         name: {
           nodes: [],
@@ -4386,6 +4457,7 @@ export const nodeKinds = {
           values: [],
           kinds: [],
           omittable: true,
+          list: true,
         },
         kind: {
           nodes: [],
@@ -4441,6 +4513,7 @@ export const nodeKinds = {
           nodes: ["Directive", "Statement"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -4451,6 +4524,7 @@ export const nodeKinds = {
           nodes: ["TSSignature"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },
@@ -4531,6 +4605,7 @@ export const nodeKinds = {
           nodes: ["TSThisParameter", "ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -4556,6 +4631,7 @@ export const nodeKinds = {
           nodes: ["ParamPattern"],
           values: [],
           kinds: [],
+          list: true,
         },
         returnType: {
           nodes: ["TSTypeAnnotation"],
@@ -4606,11 +4682,13 @@ export const nodeKinds = {
           nodes: ["TemplateElement"],
           values: [],
           kinds: [],
+          list: true,
         },
         types: {
           nodes: ["TSType"],
           values: [],
           kinds: [],
+          list: true,
         },
       },
     },

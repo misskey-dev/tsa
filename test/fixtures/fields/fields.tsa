@@ -1,0 +1,80 @@
+import { type Node, type Statement, type TSTypeAnnotation, Tsa } from "@misskey-dev/tsa-runtime";
+
+export abstract class Fields extends Tsa {
+  loop(node: Node) {
+    if (node #= #<Statement>{ #<ForStatement>(const y) } && y.body #= #<Statement>{ { #(...const s) } }) {
+      return s;
+    }
+    return undefined;
+  }
+
+  generator(node: Node): boolean | undefined {
+    if (node #= #<Expression>{ #<FunctionExpression>(const f) }) {
+      return f.generator;
+    }
+    return undefined;
+  }
+
+  callee(node: Node): string | undefined {
+    if (node #= #<Expression>{ #<CallExpression>(const c) } && c.callee #= #<Expression>{ #<IdentifierReference>(const name) }) {
+      return name;
+    }
+    return undefined;
+  }
+
+  property(node: Node): string | symbol | undefined {
+    if (node #= #<Expression>{ #<StaticMemberExpression>(const m) }) {
+      return m.property.name;
+    }
+    return undefined;
+  }
+
+  body(node: Node): Statement | undefined {
+    if (node #= #<Statement>{ #<ForStatement>(const y) }) {
+      const inner: Statement = y.body;
+      return inner;
+    }
+    return undefined;
+  }
+
+  missing(node: Node) {
+    if (node #= #<Statement>{ #<ForStatement>(const y) }) {
+      return y.consequent;
+    }
+    return undefined;
+  }
+
+  mixed(node: Node) {
+    if (node #= #<Statement>{ #<Statement>(const s) }) {
+      return s.body;
+    }
+    return undefined;
+  }
+
+  written(node: Node, other: Statement) {
+    if (node #= #<Statement>{ #<ForStatement>(const y) }) {
+      y.body = other;
+    }
+  }
+
+  typed(node: Node): string | undefined {
+    if (node #= #<Statement>{ #<ForStatement>(const y) }) {
+      return y.body;
+    }
+    return undefined;
+  }
+
+  annotation(node: Node): TSTypeAnnotation | null | undefined {
+    if (node #= #<BindingIdentifier>{ #(const id) }) {
+      return id.typeAnnotation;
+    }
+    return undefined;
+  }
+
+  text(node: Node): string | undefined {
+    if (node #= #<StringLiteral>{ #(const literal) }) {
+      return literal.value;
+    }
+    return undefined;
+  }
+}

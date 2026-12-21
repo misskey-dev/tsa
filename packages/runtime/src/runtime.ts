@@ -30,7 +30,9 @@ export {
   namedShape,
   fieldSlot,
   standsOutside,
+  kindFields,
   kindTag,
+  nameMembers,
 } from "./kinds.ts";
 export { nodeKinds } from "./node-kinds.ts";
 export type * as estree from "./node-types.ts";

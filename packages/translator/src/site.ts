@@ -39,6 +39,7 @@ export interface Code {
     hole: CaptureHole,
     value: estree.Expression,
     type: estree.TSType,
+    goals?: readonly string[],
   ) => estree.Expression;
   readonly module: (name: string, initializer: estree.Expression) => estree.IdentifierReference;
   readonly fail: (range: Span, kind: SiteFailureKind, argument: string) => never;

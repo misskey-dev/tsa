@@ -24,6 +24,7 @@ import {
 import { build, match } from "./emitter.ts";
 import { exchange, serializable } from "./memory.ts";
 import { goal, inside, isValueHole, owners, siteSlots } from "./slots.ts";
+import { reads } from "./reads.ts";
 
 export interface Mapping {
   readonly source: number;
@@ -85,6 +86,7 @@ interface Emitted {
 interface Capture {
   readonly name: string;
   readonly type: estree.TSType;
+  readonly read: string | null;
 }
 
 interface SiteResponse {
@@ -144,6 +146,17 @@ export const derive = (source: string, options: DeriveOptions): Derived => {
     }
   };
   const modules = new Map<string, estree.Expression>();
+  const readable = reads(
+    planned.prefix,
+    (name) => tsTypeReference(tsQualifiedName(identifierReference(`${planned.prefix}types`), name)),
+    (kind) =>
+      tsTypeReference(
+        tsQualifiedName(
+          tsQualifiedName(identifierReference(`${planned.prefix}types`), "estree"),
+          kind,
+        ),
+      ),
+  );
   const failure = (range: Span, kind: SiteFailureKind, argument: string): never => {
     throw new SiteFailure(range, kind, argument);
   };
@@ -151,13 +164,22 @@ export const derive = (source: string, options: DeriveOptions): Derived => {
     const slots = siteSlots(site);
     const valueHoles = site.holes.filter(isValueHole);
     return {
-      capture(hole: CaptureHole, value: estree.Expression, type: estree.TSType): estree.Expression {
+      capture(
+        hole: CaptureHole,
+        value: estree.Expression,
+        type: estree.TSType,
+        goals?: readonly string[],
+      ): estree.Expression {
         const { name } = hole.binding;
         if (typeof name !== "string") {
           throw new Defect();
         }
         if (!captures.some((capture) => capture.name === name)) {
-          captures.push({ name, type });
+          let read: string | null = null;
+          if (goals !== undefined) {
+            read = readable.key(goals);
+          }
+          captures.push({ name, read, type });
         }
         return sequenceExpression([
           assignmentExpression(identifierReference(name), value),
@@ -214,6 +236,7 @@ export const derive = (source: string, options: DeriveOptions): Derived => {
     check: options.check,
     modules: [...modules].map(([name, value]) => ({ name, value })),
     prefix: planned.prefix,
+    reads: Object.fromEntries(readable.table),
     sites: responses,
   });
   for (const failed of emitted.failures) {

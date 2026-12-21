@@ -165,4 +165,16 @@ describe("tsc --runExternalCode", { timeout: 60000 }, () => {
       status: 2,
     });
   });
+
+  it("checks the fields read from captured nodes against the kinds of the captures", async () => {
+    expect(await check("fields")).toEqual({
+      errors: [
+        "test/fixtures/fields/fields.tsa(42,16)",
+        "test/fixtures/fields/fields.tsa(49,16)",
+        "test/fixtures/fields/fields.tsa(56,9)",
+        "test/fixtures/fields/fields.tsa(62,7)",
+      ],
+      status: 2,
+    });
+  });
 });

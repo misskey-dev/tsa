@@ -638,13 +638,16 @@ const emitter = (site: Site, code: Code) => {
   ): readonly estree.Expression[] => {
     if (goal === undefined) {
       const type = captureType(position.names, hole);
-      return [present(value), code.capture(hole, tsAsExpression(value, type), type)];
+      return [
+        present(value),
+        code.capture(hole, tsAsExpression(value, type), type, position.names),
+      ];
     }
     const checks = typeCheck(value, goal, hole, position.slot);
     const shape = terminalShapes.get(goal.name);
     if (shape === undefined || hole.typeAnnotation === null) {
       const type = code.type(goal.name);
-      return [...checks, code.capture(hole, tsAsExpression(value, type), type)];
+      return [...checks, code.capture(hole, tsAsExpression(value, type), type, [goal.name])];
     }
     return [
       ...checks,

@@ -830,6 +830,35 @@ export abstract class Rules extends Tsa {
   expect(shape(decorated.build!(decorators))).toEqual(shape(statements("@a @b() class A {}")[0]));
 });
 
+it("reads the fields of captured nodes", () => {
+  const read = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  loop(node: Node) {
+    if (node #= #<Statement>{ #<ForStatement>(const y) } && y.body #= #<Statement>{ { #(...const s) } }) return s;
+    return undefined;
+  }
+
+  generator(node: Node) {
+    if (node #= #<Expression>{ #<FunctionExpression>(const f) }) return f.generator;
+    return undefined;
+  }
+
+  property(node: Node) {
+    if (node #= #<Expression>{ #<StaticMemberExpression>(const m) }) return m.property.name;
+    return undefined;
+  }
+}
+`);
+  const [block, single] = statements("for (;;) { a; b; } for (;;) a;");
+  const [generated, plain] = expression("[function* () {}, function () {}]")
+    .elements as readonly Node[];
+  expect(shape(read.loop!(block))).toEqual(shape(statements("a; b;")));
+  expect(read.loop!(single)).toBeUndefined();
+  expect(read.generator!(generated)).toBe(true);
+  expect(read.generator!(plain)).toBe(false);
+  expect(read.property!(expression("a.b"))).toBe("b");
+});
+
 it("binds the node to an untyped hole that is the whole pattern of a name or a string literal", () => {
   const read = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
 export abstract class Rules extends Tsa {

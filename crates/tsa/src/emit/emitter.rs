@@ -7,14 +7,15 @@ use oxc_ast::{
         BigIntLiteral, BindingIdentifier, BindingPattern, BlockStatement, BooleanLiteral,
         ClassElement, Expression, FunctionBody, IdentifierName, IdentifierReference,
         LabelIdentifier, LogicalOperator, MethodDefinitionKind, NullLiteral, NumericLiteral,
-        ObjectProperty, PrivateIdentifier, PropertyKey, RegExpLiteral, SimpleAssignmentTarget,
-        SpreadElement, Statement, StaticBlock, StringLiteral, Super, TSSatisfiesExpression, TSType,
-        TemplateElement, ThisExpression, VariableDeclarationKind,
+        ObjectProperty, PrivateIdentifier, Program, PropertyKey, RegExpLiteral,
+        SimpleAssignmentTarget, SpreadElement, Statement, StaticBlock, StringLiteral, Super,
+        TSSatisfiesExpression, TSType, TemplateElement, ThisExpression, VariableDeclarationKind,
     },
     builder::AstBuilder,
 };
 use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_parser::tsa::{TsaHole, TsaHoleContent, TsaOutput};
+use oxc_semantic::{ReferenceId, SemanticBuilder};
 use oxc_span::{GetSpan, SPAN, Span};
 use oxc_str::Ident;
 
@@ -77,7 +78,16 @@ pub(super) struct Capture<'a> {
     name: Ident<'a>,
     annotation: TSType<'a>,
     span: Span,
+    read: Option<String>,
 }
+
+pub(super) struct Readable<'a> {
+    name: Ident<'a>,
+    span: Span,
+    read: String,
+}
+
+type CaptureResponse<'a> = (Ident<'a>, TSType<'a>, Option<String>);
 
 enum Value<'a> {
     Plain(Expression<'a>),
@@ -124,6 +134,7 @@ pub(super) struct Emitter<'a, 'j, 't> {
     pub(super) types: Ident<'a>,
     pub(super) members: Vec<MemberFrame>,
     pub(super) captures: Vec<Vec<Capture<'a>>>,
+    pub(super) readable: Vec<Readable<'a>>,
     pub(super) failures: Vec<Failure>,
     pub(super) unreadable: bool,
 }
@@ -390,6 +401,7 @@ impl<'a, 't> Emitter<'a, '_, 't> {
                     name,
                     annotation,
                     span,
+                    read: None,
                 });
             }
         }
@@ -455,7 +467,7 @@ impl<'a, 't> Emitter<'a, '_, 't> {
         }
     }
 
-    fn response(&mut self, response: Id) -> Option<(Expression<'a>, Vec<(Ident<'a>, TSType<'a>)>)> {
+    fn response(&mut self, response: Id) -> Option<(Expression<'a>, Vec<CaptureResponse<'a>>)> {
         let json = self.json;
         let code = self.lowered::<Expression>(json.field(response, "code")?)?;
         let captures = json
@@ -465,6 +477,7 @@ impl<'a, 't> Emitter<'a, '_, 't> {
                 Some((
                     self.b.ident(json.string_field(capture, "name")?),
                     self.lowered::<TSType>(json.field(capture, "type")?)?,
+                    json.string_field(capture, "read").map(str::to_owned),
                 ))
             })
             .collect::<Option<_>>()?;
@@ -504,7 +517,10 @@ impl<'a, 't> Emitter<'a, '_, 't> {
         if !captures.is_empty() && !condition {
             self.failures.push(Failure::CapturePlacement(span));
         }
-        for (name, mut annotation) in captures {
+        if captures.iter().any(|(_, _, read)| read.is_some()) {
+            self.use_operations(span);
+        }
+        for (name, mut annotation, read) in captures {
             self.substitute(&[], None, None, None)
                 .visit_ts_type(&mut annotation);
             let binding = holes
@@ -516,6 +532,7 @@ impl<'a, 't> Emitter<'a, '_, 't> {
                 name,
                 annotation,
                 span: binding,
+                read,
             });
             if !registered {
                 self.failures.push(Failure::DuplicateCapture(binding));
@@ -785,6 +802,15 @@ impl<'a> VisitMut<'a> for Emitter<'a, '_, '_> {
         let Some(captures) = self.captures.pop().filter(|captures| !captures.is_empty()) else {
             return;
         };
+        for capture in &captures {
+            if let Some(read) = &capture.read {
+                self.readable.push(Readable {
+                    name: capture.name,
+                    span: capture.span,
+                    read: read.clone(),
+                });
+            }
+        }
         let b = self.b;
         let declarations = captures.into_iter().map(|capture| {
             let pattern = BindingPattern::new_binding_identifier(capture.span, capture.name, b);
@@ -800,5 +826,148 @@ impl<'a> VisitMut<'a> for Emitter<'a, '_, '_> {
         let mut statements = ArenaVec::from_iter_in(declarations, b);
         statements.push(statement.take_in(b));
         *statement = Statement::new_block_statement(SPAN, statements, b);
+    }
+}
+
+pub(super) struct Field {
+    code: Id,
+    next: Option<String>,
+}
+
+#[derive(Default)]
+pub(super) struct Fields(HashMap<String, HashMap<String, Field>>);
+
+impl Fields {
+    pub(super) fn parse(json: &Json, root: Id) -> Option<Self> {
+        let Some(table) = json.field(root, "reads") else {
+            return Some(Self::default());
+        };
+        let mut kinds = HashMap::new();
+        for (key, fields) in json.fields(table)? {
+            let mut entries = HashMap::new();
+            for (field, entry) in json.fields(*fields)? {
+                let next = json.field(*entry, "next")?;
+                let next = if json.is_null(next) {
+                    None
+                } else {
+                    Some(json.string(next)?.to_owned())
+                };
+                entries.insert(
+                    field.clone(),
+                    Field {
+                        code: json.field(*entry, "code")?,
+                        next,
+                    },
+                );
+            }
+            kinds.insert(key.clone(), entries);
+        }
+        Some(Self(kinds))
+    }
+
+    fn field(&self, key: &str, field: &str) -> Option<&Field> {
+        self.0.get(key)?.get(field)
+    }
+}
+
+struct Reads<'e, 'a, 'j, 't> {
+    emitter: &'e mut Emitter<'a, 'j, 't>,
+    fields: &'e Fields,
+    references: HashMap<ReferenceId, String>,
+}
+
+impl<'a> Reads<'_, 'a, '_, '_> {
+    fn key(&self, expression: &Expression<'a>) -> Option<String> {
+        match expression {
+            Expression::Identifier(identifier) => self
+                .references
+                .get(&identifier.reference_id.get()?)
+                .cloned(),
+            Expression::StaticMemberExpression(member) if !member.optional => {
+                let key = self.key(&member.object)?;
+                self.fields
+                    .field(&key, member.property.name.as_str())?
+                    .next
+                    .clone()
+            }
+            Expression::ParenthesizedExpression(parenthesized) => {
+                self.key(&parenthesized.expression)
+            }
+            _ => None,
+        }
+    }
+}
+
+impl<'a> VisitMut<'a> for Reads<'_, 'a, '_, '_> {
+    fn visit_expression(&mut self, expression: &mut Expression<'a>) {
+        let Expression::StaticMemberExpression(member) = expression else {
+            walk_mut::walk_expression(self, expression);
+            return;
+        };
+        let code = if member.optional {
+            None
+        } else {
+            self.key(&member.object).and_then(|key| {
+                self.fields
+                    .field(&key, member.property.name.as_str())
+                    .map(|field| field.code)
+            })
+        };
+        let Some(code) = code else {
+            walk_mut::walk_expression(self, expression);
+            return;
+        };
+        self.visit_expression(&mut member.object);
+        let span = member.span;
+        let object = member.object.take_in(self.emitter.b);
+        if let Some(read) = self.emitter.read(code, object, span) {
+            *expression = read;
+        }
+    }
+}
+
+impl<'a> Emitter<'a, '_, '_> {
+    fn read(&mut self, code: Id, object: Expression<'a>, span: Span) -> Option<Expression<'a>> {
+        let mut code = self.lowered::<Expression>(code)?;
+        let operations = Expression::new_identifier(SPAN, self.operations, self.b);
+        let mut substitute = self.substitute(&[], Some(object), Some(operations), None);
+        substitute.visit_expression(&mut code);
+        match &mut code {
+            Expression::CallExpression(call) => call.span = span,
+            Expression::TSAsExpression(cast) => cast.span = span,
+            _ => {}
+        }
+        Some(code)
+    }
+
+    pub(super) fn read_fields(&mut self, program: &mut Program<'a>, fields: &Fields) {
+        if self.readable.is_empty() {
+            return;
+        }
+        let scoping = SemanticBuilder::new()
+            .build(program)
+            .semantic
+            .into_scoping();
+        let mut references = HashMap::new();
+        for symbol in scoping.symbol_ids() {
+            let span = scoping.symbol_span(symbol);
+            let name = scoping.symbol_name(symbol);
+            let Some(readable) = self
+                .readable
+                .iter()
+                .find(|readable| readable.span == span && readable.name.as_str() == name)
+            else {
+                continue;
+            };
+            for &reference in scoping.get_resolved_reference_ids(symbol) {
+                references.insert(reference, readable.read.clone());
+            }
+        }
+        Reads {
+            emitter: self,
+            fields,
+            references,
+        }
+        .visit_program(program);
     }
 }

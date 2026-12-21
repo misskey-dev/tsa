@@ -13,6 +13,9 @@ export interface Shape {
 export interface Field {
   readonly names: readonly string[];
   readonly slot: ReadonlySet<string>;
+  readonly nullable: boolean;
+  readonly list: boolean;
+  readonly values: ReadonlySet<string>;
 }
 
 interface Typed {
@@ -26,7 +29,17 @@ const interfaces: Readonly<
     string,
     {
       readonly type: string;
-      readonly fields: Readonly<Record<string, { readonly nodes: readonly string[] }>>;
+      readonly fields: Readonly<
+        Record<
+          string,
+          {
+            readonly nodes: readonly string[];
+            readonly values: readonly unknown[];
+            readonly kinds: readonly string[];
+            readonly list?: boolean;
+          }
+        >
+      >;
     }
   >
 > = nodeKinds.interfaces;
@@ -67,8 +80,32 @@ export const declaredByAll = (literal: string, field: string): boolean =>
 
 export const kindTag = (kind: string): string | undefined => interfaces[kind]?.type;
 
+export const kindFields = (kind: string): readonly string[] =>
+  Object.keys(interfaces[kind]?.fields ?? {});
+
 const goalMembers = (name: string): readonly string[] =>
   (Object.hasOwn(names, name) && names[name]?.filter((member) => member !== null)) || [];
+
+export const nameMembers = (goals: readonly string[]): readonly string[] => [
+  ...new Set(goals.flatMap((goal) => goalMembers(goal))),
+];
+
+const fieldShape = (
+  kind: string,
+  key: string,
+):
+  | {
+      readonly kinds: readonly string[];
+      readonly values: readonly unknown[];
+      readonly list?: boolean;
+    }
+  | undefined => {
+  const fields = interfaces[kind]?.fields ?? {};
+  if (!Object.hasOwn(fields, key)) {
+    return undefined;
+  }
+  return fields[key];
+};
 
 const fieldNames = (kind: string, key: string): readonly string[] => {
   const fields = interfaces[kind]?.fields ?? {};
@@ -92,8 +129,19 @@ export const standsOutside = (members: readonly string[], goal: string): boolean
   slots.some((slot) => members.some((member) => slot.has(member)) && !admits(slot, goal));
 
 export const kindsField = (kinds: readonly string[], key: string): Field => ({
+  list: kinds.some((kind) => fieldShape(kind, key)?.list === true),
   names: [...new Set(kinds.flatMap((kind) => fieldNames(kind, key)))],
+  nullable: kinds.some((kind) => fieldShape(kind, key)?.kinds.includes("null") === true),
   slot: fieldSlot(kinds, key),
+  values: new Set(
+    kinds.flatMap((kind) => {
+      const shape = fieldShape(kind, key);
+      return [
+        ...(shape?.kinds ?? []),
+        ...(shape?.values ?? []).map((value) => JSON.stringify(value)),
+      ];
+    }),
+  ),
 });
 
 const fieldValue = (node: object, key: string): unknown => Reflect.get(node, key);

@@ -268,6 +268,8 @@ export const tsUnknownKeyword = (): estree.TSUnknownKeyword => ({ type: "TSUnkno
 
 export const tsBooleanKeyword = (): estree.TSBooleanKeyword => ({ type: "TSBooleanKeyword" });
 
+export const tsNullKeyword = (): estree.TSNullKeyword => ({ type: "TSNullKeyword" });
+
 export const tsUnionType = (types: readonly estree.TSType[]): estree.TSUnionType => ({
   type: "TSUnionType",
   types: [...types],
