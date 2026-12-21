@@ -258,6 +258,8 @@ export const tsRestType = (typeAnnotation: estree.TSType): estree.TSRestType => 
   typeAnnotation,
 });
 
+export const tsNumberKeyword = (): estree.TSNumberKeyword => ({ type: "TSNumberKeyword" });
+
 export const tsStringKeyword = (): estree.TSStringKeyword => ({ type: "TSStringKeyword" });
 
 export const tsSymbolKeyword = (): estree.TSSymbolKeyword => ({ type: "TSSymbolKeyword" });

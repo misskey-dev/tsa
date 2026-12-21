@@ -39,6 +39,7 @@ import {
   tsArrayType,
   tsAsExpression,
   tsNonNullExpression,
+  tsNumberKeyword,
   tsRestType,
   tsSatisfiesExpression,
   tsStringKeyword,
@@ -50,7 +51,7 @@ import {
   unaryExpression,
 } from "./factory.ts";
 
-type Shape = "identifier" | "string" | "template";
+type Shape = "identifier" | "number" | "string" | "template";
 
 type Known = ReadonlySet<string> | undefined;
 
@@ -105,12 +106,14 @@ const terminalShapes = new Map<string, Shape>([
   ["IdentifierName", "identifier"],
   ["IdentifierReference", "identifier"],
   ["LabelIdentifier", "identifier"],
+  ["NumericLiteral", "number"],
   ["StringLiteral", "string"],
   ["TemplateLiteral", "template"],
 ]);
 
 const contentTags = new Map<Shape, string>([
   ["identifier", "Identifier"],
+  ["number", "Literal"],
   ["string", "Literal"],
 ]);
 
@@ -129,6 +132,7 @@ const placeholders = new Map<Shape, Node>([
       typeAnnotation: null,
     },
   ],
+  ["number", { end: 0, raw: null, start: 0, type: "Literal", value: 0 }],
   ["string", { end: 0, raw: null, start: 0, type: "Literal", value: "" }],
 ]);
 
@@ -306,13 +310,16 @@ const emitter = (site: Site, code: Code) => {
     if (shape === "template") {
       return partsType();
     }
+    if (shape === "number") {
+      return tsNumberKeyword();
+    }
     return tsStringKeyword();
   };
   const spelled = (value: estree.Expression, shape: Shape): estree.Expression => {
     if (shape === "template") {
       return value;
     }
-    return tsSatisfiesExpression(value, tsStringKeyword());
+    return tsSatisfiesExpression(value, contentType(shape));
   };
   const identity = (hole: LabelledHole, shape: Shape): estree.Expression => {
     if (shape !== "identifier") {
@@ -337,7 +344,7 @@ const emitter = (site: Site, code: Code) => {
     if (shape === "template") {
       return content(value, shape, known);
     }
-    return tsAsExpression(content(value, shape, known), tsStringKeyword());
+    return tsAsExpression(content(value, shape, known), contentType(shape));
   };
 
   const privateName = (value: estree.Expression): estree.Expression =>
@@ -513,7 +520,7 @@ const emitter = (site: Site, code: Code) => {
   }
   const contentShape = (
     hole: Hole,
-  ): { readonly goal: Goal; readonly shape: "identifier" | "string" } => {
+  ): { readonly goal: Goal; readonly shape: "identifier" | "number" | "string" } => {
     const goal = annotated(hole);
     let shape: Shape | undefined = undefined;
     if (goal !== undefined && (!goal.list || listed.has(hole.kind))) {

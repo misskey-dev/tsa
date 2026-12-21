@@ -249,6 +249,46 @@ export abstract class Rules extends Tsa {
   );
 });
 
+it("binds and compares the number value of a numeric literal", () => {
+  const numbers = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  level(node: Node) {
+    if (node #= #<Expression>{ ({ level: #<NumericLiteral>(const n) }) }) return n;
+    return undefined;
+  }
+
+  key(node: Node) {
+    if (node #= #<Expression>{ ({ #<NumericLiteral>(const k): 1 }) }) return k;
+    return undefined;
+  }
+
+  same(node: Node, value: number) {
+    return node #= #<Expression>{ [#<NumericLiteral>(value)] };
+  }
+
+  values(node: Node) {
+    if (node #= #<Expression>{ [#<NumericLiteral[]>(...const ns)] }) return ns;
+    return undefined;
+  }
+}
+`);
+  const hexadecimal = 16;
+  const separated = 1000;
+  const fraction = 1.5;
+  const exponent = 2000;
+  expect(numbers.level!(expression("({ level: 0x10 })"))).toBe(hexadecimal);
+  expect(numbers.level!(expression("({ level: 1_000 })"))).toBe(separated);
+  expect(numbers.level!(expression('({ level: "1" })'))).toBeUndefined();
+  expect(numbers.level!(expression("({ level: 1n })"))).toBeUndefined();
+  expect(numbers.level!(expression("({ level: -1 })"))).toBeUndefined();
+  expect(numbers.key!(expression("({ 1.5: 1 })"))).toBe(fraction);
+  expect(numbers.key!(expression('({ "1": 1 })'))).toBeUndefined();
+  expect(numbers.same!(expression("[1.0]"), 1)).toBe(true);
+  expect(numbers.same!(expression("[2]"), 1)).toBe(false);
+  expect(numbers.values!(expression("[1, 2e3]"))).toEqual([1, exponent]);
+  expect(numbers.values!(expression("[1, a]"))).toBeUndefined();
+});
+
 it("compares the string value of a name or string literal", () => {
   const contents = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
 export abstract class Rules extends Tsa {

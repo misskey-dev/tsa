@@ -817,6 +817,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         StringLiteral::new(span, JSStr::from(PLACEHOLDER), None, self)
     }
 
+    pub(crate) fn tsa_numeric_literal(&mut self) -> ArenaBox<'a, NumericLiteral<'a>> {
+        let span = self.tsa_consume(TsaUse::Identifier);
+        NumericLiteral::boxed(span, 0.0, None, self)
+    }
+
     pub(crate) fn tsa_at_pattern(&mut self) -> bool {
         let next = self.lexer.peek_token();
         self.tsa_is_atom(next)

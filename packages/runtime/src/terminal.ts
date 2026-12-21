@@ -58,6 +58,7 @@ export interface TerminalValues {
   readonly IdentifierName: string;
   readonly IdentifierReference: string | symbol;
   readonly LabelIdentifier: string | symbol;
+  readonly NumericLiteral: number;
   readonly StringLiteral: string;
 }
 
@@ -72,6 +73,9 @@ const isReference = (value: unknown): value is string | symbol =>
 const isBinding = (value: unknown): value is string | symbol =>
   isReference(value) && !(typeof value === "string" && strictBindings.has(value));
 
+const isNumeric = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && !Object.is(value, -0) && value >= 0;
+
 const validators: {
   readonly [K in TerminalKind]: (value: unknown) => value is TerminalValues[K];
 } = {
@@ -79,6 +83,7 @@ const validators: {
   IdentifierName: isIdentifierName,
   IdentifierReference: isReference,
   LabelIdentifier: isReference,
+  NumericLiteral: isNumeric,
   StringLiteral: (value: unknown) => typeof value === "string",
 };
 

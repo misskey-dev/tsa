@@ -344,3 +344,45 @@ it("refuses to print names that are not identifiers", () => {
   expect(() => print({ ...expression("a"), name: "Note-Like" })).toThrow(UnprintableNode);
   expect(() => print({ ...expression("a"), name: "default" })).toThrow(UnprintableNode);
 });
+
+it("fills numbers", () => {
+  const numbers = instantiate(
+    `import { Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  level(value: number) {
+    return #<Expression>{ ({ level: #<NumericLiteral>(value) }) };
+  }
+
+  values(values: readonly number[]) {
+    return #<Expression>{ [#<NumericLiteral[]>(...values)] };
+  }
+}
+`,
+    "Rules",
+  ) as Rules;
+  const level = 16;
+  const fraction = 1.5;
+  const large = 1e21;
+  expect(shape(numbers.level!(level))).toEqual(shape(expression("({ level: 16 })")));
+  expect(shape(numbers.values!([0, fraction, large]))).toEqual(shape(expression("[0, 1.5, 1e21]")));
+  expect(failure(() => numbers.level!(-1))).toEqual([
+    InvalidTerminal,
+    "'-1' is not a valid NumericLiteral.",
+  ]);
+  expect(failure(() => numbers.level!(-0))).toEqual([
+    InvalidTerminal,
+    "'0' is not a valid NumericLiteral.",
+  ]);
+  expect(failure(() => numbers.level!(Number.NaN))).toEqual([
+    InvalidTerminal,
+    "'NaN' is not a valid NumericLiteral.",
+  ]);
+  expect(failure(() => numbers.level!(Number.POSITIVE_INFINITY))).toEqual([
+    InvalidTerminal,
+    "'Infinity' is not a valid NumericLiteral.",
+  ]);
+  expect(failure(() => numbers.values!(["1"]))).toEqual([
+    InvalidTerminal,
+    "'1' is not a valid NumericLiteral.",
+  ]);
+});

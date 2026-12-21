@@ -454,6 +454,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     pub(crate) fn parse_literal_number(&mut self) -> ArenaBox<'a, NumericLiteral<'a>> {
+        if self.tsa_at_atom() {
+            return self.tsa_numeric_literal();
+        }
         let token = self.cur_token();
         let span = token.span();
         let kind = token.kind();

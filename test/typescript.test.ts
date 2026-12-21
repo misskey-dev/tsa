@@ -855,6 +855,43 @@ export abstract class Rules extends Tsa {
   expect(references.names(file).map((name) => name.getText())).toEqual(["X", "a.Y", "W"]);
 });
 
+it("builds and matches numbers and the cases of a switch through the TypeScript connection", () => {
+  const numbers = instantiate(
+    `import { type Expression, type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  level(node: Node) {
+    if (node #= #<Expression>{ ({ level: #<NumericLiteral>(const n) }) }) return n;
+    return undefined;
+  }
+
+  selection(subject: Expression, labels: readonly number[]) {
+    return #<Statement>{ switch (#(subject)) { #(...labels.map((label) => #<SwitchCase>{ case #<NumericLiteral>(label): break; })) } };
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as {
+    readonly level: (node: ts.Node) => number | undefined;
+    readonly selection: (subject: ts.Expression, labels: readonly number[]) => ts.Statement;
+  };
+  const hexadecimal = 16;
+  const separated = 1000;
+  const fraction = 1.5;
+  const large = 1e21;
+  expect(numbers.level(parsedExpression("({ level: 0x10 })"))).toBe(hexadecimal);
+  expect(numbers.level(parsedExpression("({ level: 1_000 })"))).toBe(separated);
+  expect(numbers.level(parsedExpression('({ level: "1" })'))).toBeUndefined();
+  expect(numbers.level(parsedExpression("({ level: 1n })"))).toBeUndefined();
+  expect(
+    printer.printNode(
+      ts.EmitHint.Unspecified,
+      numbers.selection(ts.factory.createIdentifier("x"), [0, fraction, large]),
+      ts.createSourceFile("", "", ts.ScriptTarget.Latest),
+    ),
+  ).toBe("switch (x) {\n    case 0: break;\n    case 1.5: break;\n    case 1e+21: break;\n}");
+});
+
 it("matches and builds the decorators of classes and parameters through the TypeScript connection", () => {
   const decorated = instantiate(
     `import { type Decorator, type Node, Tsa } from "@misskey-dev/tsa-runtime";
