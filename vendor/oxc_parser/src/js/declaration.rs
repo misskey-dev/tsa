@@ -165,7 +165,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         decl: &VariableDeclarator<'a>,
         kind: VariableDeclarationKind,
     ) {
-        if decl.init.is_none() && !self.ctx.has_ambient() {
+        if decl.init.is_none()
+            && !self.ctx.has_ambient()
+            && !(decl.type_annotation.is_none() && self.tsa_is_atom_span(decl.id.span()))
+        {
             if !matches!(decl.id, BindingPattern::BindingIdentifier(_)) {
                 self.error(diagnostics::invalid_destructuring_declaration(decl.id.span()));
             } else if kind == VariableDeclarationKind::Const {

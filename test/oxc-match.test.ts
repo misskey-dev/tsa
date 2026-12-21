@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { expression, functionBodyStatement, instantiate, shape, statements } from "./derive-oxc.ts";
 import { oxc, parse } from "../packages/oxc/src/oxc.ts";
+import type { Node } from "../packages/translator/src/parser.ts";
 import { parseAst } from "rolldown/parseAst";
 
 type Rules = Readonly<Record<string, (...values: readonly unknown[]) => unknown>>;
@@ -565,4 +566,163 @@ export abstract class Rules extends Tsa {
     "Rules",
   ) as { readonly matched: unknown; readonly unmatched: unknown };
   expect([initialized.matched, initialized.unmatched]).toEqual([true, false]);
+});
+
+it("matches and builds holes for the declarators of a const declaration", () => {
+  const declarations =
+    rules(`import { type Node, type VariableDeclarator, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  declarators(node: Node) {
+    if (node #= #<Statement>{ const #(...const ds); }) return ds;
+    return undefined;
+  }
+
+  rest(node: Node) {
+    if (node #= #<Statement>{ const #(void) = #(void), #(...const ds); }) return ds;
+    return undefined;
+  }
+
+  declare(ds: readonly VariableDeclarator[]) {
+    return #<Statement>{ const #(...ds); };
+  }
+}
+`);
+  const [constant] = statements("const a = 1, b: B = 2;");
+  const declarators = constant!.declarations as readonly Node[];
+  expect(shape(declarations.declarators!(constant))).toEqual(shape(declarators));
+  expect(shape(declarations.rest!(constant))).toEqual(shape(declarators.slice(1)));
+  expect(declarations.declarators!(statements("let a = 1;")[0])).toBeUndefined();
+  expect(shape(declarations.declare!(declarators))).toEqual(shape(constant));
+});
+
+it("matches and builds holes for the cases of a switch", () => {
+  const switches =
+    rules(`import { type Node, type SwitchCase, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  cases(node: Node) {
+    if (node #= #<Statement>{ switch (#(void)) { #(...const cs) } }) return cs;
+    return undefined;
+  }
+
+  first(node: Node) {
+    if (node #= #<Statement>{ switch (#(void)) { #<SwitchCase>(const c) #(...) } }) return c;
+    return undefined;
+  }
+
+  select(cs: readonly SwitchCase[]) {
+    return #<Statement>{ switch (x) { #(...cs) } };
+  }
+}
+`);
+  const [selection] = statements("switch (x) { case 1: a(); break; default: b(); }");
+  const clauses = selection!.cases as readonly Node[];
+  expect(shape(switches.cases!(selection))).toEqual(shape(clauses));
+  expect(shape(switches.first!(selection))).toEqual(shape(clauses[0]));
+  expect(switches.cases!(statements("switch (x) {}")[0])).toEqual([]);
+  expect(switches.cases!(statements("if (x) {}")[0])).toBeUndefined();
+  expect(shape(switches.select!(clauses))).toEqual(shape(selection));
+});
+
+it("matches a type annotation after a typed hole for a binding name", () => {
+  const annotations = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  annotated(node: Node) {
+    if (node #= #<Statement>{ const #<BindingIdentifier>(const n): #<TSType>(const t) = #(void); }) return [n, t];
+    return undefined;
+  }
+}
+`);
+  const [declaration] = statements("const a: number = 1;");
+  const [name, annotation] = annotations.annotated!(declaration) as readonly [unknown, Node];
+  expect([name, annotation.type]).toEqual(["a", "TSNumberKeyword"]);
+  expect(annotations.annotated!(statements("const a = 1;")[0])).toBeUndefined();
+});
+
+it("matches and builds holes for the blocks of a try statement and the body of a do-while loop", () => {
+  const blocks =
+    rules(`import { type BlockStatement, type Node, type Statement, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  caught(node: Node) {
+    if (node #= #<Statement>{ try #(const b) catch (#(void)) #(const h) }) return [b, h];
+    return undefined;
+  }
+
+  finalized(node: Node) {
+    if (node #= #<Statement>{ try #(const b) finally #(const f) }) return [b, f];
+    return undefined;
+  }
+
+  repeated(node: Node) {
+    if (node #= #<Statement>{ do #(const b) while (#(void)); }) return b;
+    return undefined;
+  }
+
+  attempt(b: BlockStatement, h: BlockStatement) {
+    return #<Statement>{ try #(b) catch (e) #(h) };
+  }
+
+  repeat(b: Statement) {
+    return #<Statement>{ do #(b) while (x); };
+  }
+}
+`);
+  const [attempt] = statements("try { a(); } catch (e) { b(); }");
+  const tried = attempt!.block as Node;
+  const handled = (attempt!.handler as Node).body as Node;
+  expect(shape(blocks.caught!(attempt))).toEqual(shape([tried, handled]));
+  expect(blocks.finalized!(attempt)).toBeUndefined();
+  const [finalized] = statements("try { a(); } finally { c(); }");
+  expect(shape(blocks.finalized!(finalized))).toEqual(
+    shape([finalized!.block, finalized!.finalizer]),
+  );
+  expect(shape(blocks.attempt!(tried, handled))).toEqual(shape(attempt));
+  const [braced, bare] = statements("do { a(); } while (x); do a(); while (x);");
+  expect(shape(blocks.repeated!(braced))).toEqual(shape(braced!.body));
+  expect(shape(blocks.repeated!(bare))).toEqual(shape(bare!.body));
+  expect(shape(blocks.repeat!(braced!.body))).toEqual(shape(braced));
+});
+
+it("matches and builds a hole for the body of a function", () => {
+  const bodies =
+    rules(`import { type FunctionBody, type Node, type Statement, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  declared(node: Node) {
+    if (node #= #<Statement>{ function #(void)(#(...)) #(const b) }) return b;
+    return undefined;
+  }
+
+  expressed(node: Node) {
+    if (node #= #<Expression>{ function (#(...)) #(const b) }) return b;
+    return undefined;
+  }
+
+  arrow(node: Node) {
+    if (node #= #<Expression>{ (#(...)) => #(const b) }) return b;
+    return undefined;
+  }
+
+  overloaded(nodes: readonly Statement[]) {
+    if (nodes #= #<Statement[]>{
+      function f(): void
+      #(...const rest)
+    }) return rest;
+    return undefined;
+  }
+
+  declare(b: FunctionBody) {
+    return #<Statement>{ function f(a) #(b) };
+  }
+}
+`);
+  const [declaration] = statements("function f(a) { return a; }");
+  expect(shape(bodies.declared!(declaration))).toEqual(shape(declaration!.body));
+  const anonymous = expression("(function (a) { return a; })");
+  expect(shape(bodies.expressed!(anonymous))).toEqual(shape(anonymous.body));
+  const concise = expression("(a) => a");
+  const block = expression("(a) => { return a; }");
+  expect(shape(bodies.arrow!(concise))).toEqual(shape(concise.body));
+  expect(shape(bodies.arrow!(block))).toEqual(shape(block.body));
+  const overloads = statements("function f(): void\nfunction f() {}");
+  expect(shape(bodies.overloaded!(overloads))).toEqual(shape(overloads.slice(1)));
+  expect(shape(bodies.declare!(declaration!.body as Node))).toEqual(shape(declaration));
 });

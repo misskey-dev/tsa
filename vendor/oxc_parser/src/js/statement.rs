@@ -288,6 +288,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     /// Section 14.2 Block Statement
     pub(crate) fn parse_block(&mut self) -> BlockStatement<'a> {
         let start = self.cur_start();
+        if self.tsa_at_atom() {
+            let (span, body) = self.tsa_statements_hole();
+            return BlockStatement::new(span, body, self);
+        }
         let body = self.parse_normal_list(Kind::LCurly, Kind::RCurly, |p| {
             p.parse_statement_list_item(StatementContext::StatementList)
         });
@@ -352,7 +356,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     fn parse_do_while_statement(&mut self) -> Statement<'a> {
         let start = self.cur_start();
         self.bump_any(); // advance `do`
-        let body = self.parse_statement_list_item(StatementContext::Do);
+        let body = if self.tsa_at_atom() && self.lexer.peek_token().kind() == Kind::While {
+            self.tsa_statement_hole()
+        } else {
+            self.parse_statement_list_item(StatementContext::Do)
+        };
         self.expect(Kind::While);
         let test = self.parse_paren_expression();
         self.bump(Kind::Semicolon);
@@ -799,6 +807,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
     pub(crate) fn parse_switch_case(&mut self) -> SwitchCase<'a> {
         let start = self.cur_start();
+        if self.tsa_at_atom() {
+            let test = self.parse_identifier_expression();
+            return SwitchCase::new(self.end_span(start), Some(test), ArenaVec::new_in(self), self);
+        }
         let test = match self.cur_kind() {
             Kind::Default => {
                 self.bump_any();

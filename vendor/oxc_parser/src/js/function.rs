@@ -30,6 +30,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
     pub(crate) fn parse_function_body(&mut self) -> ArenaBox<'a, FunctionBody<'a>> {
         let start = self.cur_start();
+        if self.tsa_at_atom() {
+            let (span, statements) = self.tsa_statements_hole();
+            return FunctionBody::boxed(span, ArenaVec::new_in(self), statements, self);
+        }
         let opening_span = self.cur_token().span();
         self.expect(Kind::LCurly);
 
@@ -378,7 +382,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let type_parameters = self.parse_ts_type_parameters();
         let (this_param, params) = self.parse_formal_parameters(func_kind, param_kind);
         let return_type = if self.is_ts { self.parse_ts_return_type_annotation() } else { None };
-        let body = if self.at(Kind::LCurly) || func_kind == FunctionKind::Expression {
+        let body = if self.at(Kind::LCurly)
+            || func_kind == FunctionKind::Expression
+            || (self.tsa_at_atom() && !self.cur_token().is_on_new_line())
+        {
             Some(self.parse_function_body())
         } else {
             None

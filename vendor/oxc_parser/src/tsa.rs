@@ -742,6 +742,20 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         self.tsa_is_atom(self.cur_token())
     }
 
+    pub(crate) fn tsa_statement_hole(&mut self) -> Statement<'a> {
+        let start = self.cur_start();
+        let expression = self.parse_identifier_expression();
+        Statement::new_expression_statement(self.end_span(start), expression, self)
+    }
+
+    pub(crate) fn tsa_statements_hole(&mut self) -> (Span, ArenaVec<'a, Statement<'a>>) {
+        let statement = self.tsa_statement_hole();
+        let span = statement.span();
+        let mut statements = ArenaVec::new_in(self);
+        statements.push(statement);
+        (span, statements)
+    }
+
     pub(crate) fn tsa_at_string(&self) -> bool {
         self.at(Kind::Str) || self.tsa_at_atom()
     }

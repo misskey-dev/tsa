@@ -695,6 +695,123 @@ export abstract class Rules extends Tsa {
   expect(literals.isFalse(parsedExpression("0n"))).toBe(false);
 });
 
+it("matches the holes for const declarators, switch cases, and an annotation after a typed name", () => {
+  const holes = instantiate(
+    `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  declarators(node: Node) {
+    if (node #= #<Statement>{ const #(...const ds); }) return ds;
+    return undefined;
+  }
+
+  cases(node: Node) {
+    if (node #= #<Statement>{ switch (#(void)) { #(...const cs) } }) return cs;
+    return undefined;
+  }
+
+  annotated(node: Node) {
+    if (node #= #<Statement>{ const #<BindingIdentifier>(const n): #<TSType>(const t) = #(void); }) return [n, t];
+    return undefined;
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as {
+    readonly declarators: (node: ts.Node) => readonly ts.Node[] | undefined;
+    readonly cases: (node: ts.Node) => readonly ts.Node[] | undefined;
+    readonly annotated: (node: ts.Node) => readonly [string, ts.Node] | undefined;
+  };
+  const [constant, selection, annotated, bare] = sourceFile(
+    "const a = 1, b: B = 2; switch (x) { case 1: break; default: } const c: number = 3; const d = 4;",
+    ts.ScriptKind.TS,
+    true,
+  ).statements;
+  if (
+    constant === undefined ||
+    !ts.isVariableStatement(constant) ||
+    selection === undefined ||
+    !ts.isSwitchStatement(selection) ||
+    annotated === undefined ||
+    !ts.isVariableStatement(annotated) ||
+    bare === undefined
+  ) {
+    throw new Error("statements");
+  }
+  const declarators = holes.declarators(constant);
+  expect(declarators?.length).toBe(constant.declarationList.declarations.length);
+  expect(declarators?.every((d, i) => d === constant.declarationList.declarations[i])).toBe(true);
+  const cases = holes.cases(selection);
+  expect(cases?.length).toBe(selection.caseBlock.clauses.length);
+  expect(cases?.every((c, i) => c === selection.caseBlock.clauses[i])).toBe(true);
+  const [name, type] = holes.annotated(annotated) ?? [];
+  expect(name).toBe("c");
+  expect(type).toBe(annotated.declarationList.declarations[0]?.type);
+  expect(holes.annotated(bare)).toBeUndefined();
+});
+
+it("matches the holes for the blocks of a try statement and the bodies of a do-while loop and functions", () => {
+  const holes = instantiate(
+    `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  caught(node: Node) {
+    if (node #= #<Statement>{ try #(const b) catch (#(void)) #(const h) finally #(const f) }) return [b, h, f];
+    return undefined;
+  }
+
+  repeated(node: Node) {
+    if (node #= #<Statement>{ do #(const b) while (#(void)); }) return b;
+    return undefined;
+  }
+
+  declared(node: Node) {
+    if (node #= #<Statement>{ function #(void)(#(...)) #(const b) }) return b;
+    return undefined;
+  }
+
+  arrow(node: Node) {
+    if (node #= #<Expression>{ (#(...)) => #(const b) }) return b;
+    return undefined;
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as {
+    readonly caught: (node: ts.Node) => readonly ts.Node[] | undefined;
+    readonly repeated: (node: ts.Node) => ts.Node | undefined;
+    readonly declared: (node: ts.Node) => ts.Node | undefined;
+    readonly arrow: (node: ts.Node) => ts.Node | undefined;
+  };
+  const [attempt, loop, declaration, listed] = sourceFile(
+    "try { a(); } catch (e) { b(); } finally { c(); } do { d(); } while (x); function f(a) { return a; } [(a) => a, (a) => { return a; }];",
+    ts.ScriptKind.TS,
+    true,
+  ).statements;
+  if (
+    attempt === undefined ||
+    !ts.isTryStatement(attempt) ||
+    loop === undefined ||
+    !ts.isDoStatement(loop) ||
+    declaration === undefined ||
+    !ts.isFunctionDeclaration(declaration) ||
+    listed === undefined ||
+    !ts.isExpressionStatement(listed) ||
+    !ts.isArrayLiteralExpression(listed.expression)
+  ) {
+    throw new Error("statements");
+  }
+  const blocks = [attempt.tryBlock, attempt.catchClause?.block, attempt.finallyBlock];
+  const caught = holes.caught(attempt);
+  expect(caught?.length).toBe(blocks.length);
+  expect(caught?.every((b, i) => b === blocks[i])).toBe(true);
+  expect(holes.repeated(loop)).toBe(loop.statement);
+  expect(holes.declared(declaration)).toBe(declaration.body);
+  const arrows = listed.expression.elements.filter((element) => ts.isArrowFunction(element));
+  expect(arrows.length).toBe(listed.expression.elements.length);
+  expect(arrows.every((arrow) => holes.arrow(arrow) === arrow.body)).toBe(true);
+});
+
 it("places a shorthand property name at both the key and the value while walking", () => {
   const shared = instantiate(
     `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";

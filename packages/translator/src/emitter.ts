@@ -792,6 +792,10 @@ const emitter = (site: Site, code: Code) => {
     if (compared.has(key)) {
       return true;
     }
+    if (node.type === "ArrowFunctionExpression" && key === "expression") {
+      const { body } = node;
+      return isNode(body) && code.hole(body) !== undefined;
+    }
     if (node.type === "Program" && key === "sourceType") {
       return true;
     }
