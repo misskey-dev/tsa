@@ -75,7 +75,9 @@ const fieldShapes = (
 const listed = (type: ts.TypeNode): boolean =>
   ts.isArrayTypeNode(type) ||
   ts.isTupleTypeNode(type) ||
-  (ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) && type.typeName.text === "Array");
+  (ts.isTypeReferenceNode(type) &&
+    ts.isIdentifier(type.typeName) &&
+    type.typeName.text === "Array");
 
 const listFields = (declaration: ts.InterfaceDeclaration): ReadonlySet<string> =>
   new Set(
