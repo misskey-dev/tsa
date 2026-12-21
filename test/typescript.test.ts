@@ -940,3 +940,27 @@ export abstract class Rules extends Tsa {
     ),
   ).toBe("@a\n@b()\nclass A {\n}");
 });
+
+it("binds the node of a parameter to an untyped hole that is the whole pattern of a name", () => {
+  const parameterNodes = instantiate(
+    `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  annotation(node: Node) {
+    if (node #= #<BindingIdentifier>{ #(const id) }) return id.typeAnnotation;
+    return undefined;
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as { readonly annotation: (node: ts.Node) => ts.Node | null | undefined };
+  const [declaration] = sourceFile(
+    "function f(@d a: T, b?: U, c) {}",
+    ts.ScriptKind.TS,
+    true,
+  ).statements;
+  const [decorated, optional, bare] = (declaration as ts.FunctionDeclaration).parameters;
+  expect(parameterNodes.annotation(decorated!)).toBe(decorated!.type);
+  expect(parameterNodes.annotation(optional!)).toBe(optional!.type);
+  expect(parameterNodes.annotation(bare!)).toBeNull();
+});

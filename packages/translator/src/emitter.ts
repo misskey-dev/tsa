@@ -642,7 +642,7 @@ const emitter = (site: Site, code: Code) => {
     }
     const checks = typeCheck(value, goal, hole, position.slot);
     const shape = terminalShapes.get(goal.name);
-    if (shape === undefined) {
+    if (shape === undefined || hole.typeAnnotation === null) {
       const type = code.type(goal.name);
       return [...checks, code.capture(hole, tsAsExpression(value, type), type)];
     }

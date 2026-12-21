@@ -829,3 +829,28 @@ export abstract class Rules extends Tsa {
   expect(decorated.optional!(parameters[1])).toBeUndefined();
   expect(shape(decorated.build!(decorators))).toEqual(shape(statements("@a @b() class A {}")[0]));
 });
+
+it("binds the node to an untyped hole that is the whole pattern of a name or a string literal", () => {
+  const read = rules(`import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  annotation(node: Node) {
+    if (node #= #<Statement>{ let #(const id) = 1; } && id #= #<BindingIdentifier>{ #(const binding) }) return binding.typeAnnotation;
+    return undefined;
+  }
+
+  text(node: Node) {
+    if (node #= #<StringLiteral>{ #(const literal) }) return literal.value;
+    return undefined;
+  }
+}
+`);
+  const [annotated, plain, destructured] = statements("let a: T = 1; let b = 1; let [c] = 1;");
+  expect(read.annotation!(annotated)).toMatchObject({
+    type: "TSTypeAnnotation",
+    typeAnnotation: { type: "TSTypeReference" },
+  });
+  expect(read.annotation!(plain)).toBeNull();
+  expect(read.annotation!(destructured)).toBeUndefined();
+  expect(read.text!(expression(`"x"`))).toBe("x");
+  expect(read.text!(expression("1"))).toBeUndefined();
+});
