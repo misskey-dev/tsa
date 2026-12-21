@@ -107,6 +107,36 @@ export const fieldItems = (field: Field): readonly unknown[] => {
   return [field.value];
 };
 
+const joinedSlot = (
+  left: ReadonlySet<string> | undefined,
+  right: ReadonlySet<string> | undefined,
+): ReadonlySet<string> | undefined => {
+  if (left === undefined || right === undefined) {
+    return undefined;
+  }
+  return new Set([...left, ...right]);
+};
+
+const joined = (left: Position, right: Position): Position => ({
+  inner: [...left.inner, ...right.inner],
+  kinds: [...new Set([...left.kinds, ...right.kinds])],
+  slot: joinedSlot(left.slot, right.slot),
+});
+
+export const sharedPosition = (
+  parent: Item,
+  field: Field,
+  fields: readonly Field[],
+  child: Item,
+  outer: Item | undefined,
+): Position =>
+  fields
+    .filter((other) => other !== field && !other.identity && fieldItems(other).includes(child))
+    .reduce(
+      (position, other) => joined(position, childPosition(parent, other, child, outer)),
+      childPosition(parent, field, child, outer),
+    );
+
 interface Frame {
   readonly node: Item;
   readonly position: Position;
@@ -127,12 +157,13 @@ const search = (frame: Frame, target: Item): Position | undefined => {
   const queue: Frame[] = [frame];
   const seen = new Set<unknown>([frame.node]);
   for (const { node, position, parent } of queue) {
-    for (const field of fieldsAt(node, position.kinds)) {
+    const fields = fieldsAt(node, position.kinds);
+    for (const field of fields) {
       if (!field.identity) {
         for (const item of fieldItems(field)) {
           if (isItem(item) && !seen.has(item)) {
             seen.add(item);
-            const found = childPosition(node, field, item, parent);
+            const found = sharedPosition(node, field, fields, item, parent);
             if (item === target) {
               return found;
             }

@@ -694,3 +694,25 @@ export abstract class Rules extends Tsa {
   expect(literals.isFalse(parsedExpression('""'))).toBe(false);
   expect(literals.isFalse(parsedExpression("0n"))).toBe(false);
 });
+
+it("places a shorthand property name at both the key and the value while walking", () => {
+  const shared = instantiate(
+    `import { type Node, Tsa } from "@misskey-dev/tsa-runtime";
+export abstract class Rules extends Tsa {
+  references(root: Node) {
+    const found: string[] = [];
+    this.walk(root, (node, parent) => {
+      if (node #= #<Expression>{ #<IdentifierReference>(const name) }) found.push(name);
+      if (parent !== null && parent #= #<ObjectPropertyKind>{ #<IdentifierReference>(const name) }) found.push("shorthand:" + name);
+      return undefined;
+    });
+    return found;
+  }
+}
+`,
+    "Rules",
+    typescript,
+  ) as { readonly references: (node: ts.Node) => readonly string[] };
+  const file = sourceFile("({ a, b: c });", ts.ScriptKind.TS, true);
+  expect(shared.references(file)).toEqual(["a", "shorthand:a", "c"]);
+});

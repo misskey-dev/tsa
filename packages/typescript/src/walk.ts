@@ -15,6 +15,7 @@ import {
   fieldItems,
   popFrame,
   pushFrame,
+  sharedPosition,
   tags,
   unplaced,
 } from "./position.ts";
@@ -236,6 +237,7 @@ type Done = Map<unknown, unknown>;
 const single = (
   visit: Visitor,
   field: Field,
+  fields: readonly Field[],
   node: Item,
   parent: Item | undefined,
   done: Done,
@@ -248,7 +250,7 @@ const single = (
     return done.get(value);
   }
   const position = childPosition(node, field, value, parent);
-  const replaced = offer(visit, value, position, node);
+  const replaced = offer(visit, value, sharedPosition(node, field, fields, value, parent), node);
   if (!isNode(replaced) && !(isNodeArray(replaced) && isNodeArray(value))) {
     throw new InvalidReplacement(replaced, value, node);
   }
@@ -270,6 +272,7 @@ const settled = (replaced: unknown, item: Item, position: Position): unknown => 
 const list = (
   visit: Visitor,
   field: Field,
+  fields: readonly Field[],
   node: Item,
   parent: Item | undefined,
   done: Done,
@@ -281,7 +284,12 @@ const list = (
     if (isItem(item)) {
       if (!done.has(item)) {
         const position = childPosition(node, field, item, parent);
-        const replaced = offer(visit, item, position, node);
+        const replaced = offer(
+          visit,
+          item,
+          sharedPosition(node, field, fields, item, parent),
+          node,
+        );
         done.set(item, settled(replaced, item, position));
       }
       const result = done.get(item);
@@ -300,14 +308,15 @@ const list = (
 const visitField = (
   visit: Visitor,
   field: Field,
+  fields: readonly Field[],
   node: Item,
   parent: Item | undefined,
   done: Done,
 ): unknown => {
   if (field.list) {
-    return list(visit, field, node, parent, done);
+    return list(visit, field, fields, node, parent, done);
   }
-  return single(visit, field, node, parent, done);
+  return single(visit, field, fields, node, parent, done);
 };
 
 const descend = (
@@ -321,7 +330,7 @@ const descend = (
   const done: Done = new Map();
   for (const field of fields) {
     if (!field.identity) {
-      const next = visitField(visit, field, node, parent, done);
+      const next = visitField(visit, field, fields, node, parent, done);
       if (next !== field.value) {
         const own = changes.get(field.tag) ?? new Map<string, unknown>();
         own.set(field.field, next);
